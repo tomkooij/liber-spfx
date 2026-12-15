@@ -71,15 +71,19 @@ npm run mock
 
 Bouwt het project (`heft build`) en opent op <http://127.0.0.1:8765/> een lokale pagina (`mock/`) met de echte
 webonderdelen tegen dezelfde mock-Liber. Bovenin kies je de rol (leerling, docent, beheerder) en ga je naar een
-vak, domein of module; per niveau staan de webonderdelen die daar horen, met hun naam erboven. Links naar Liber-sites
+vak, domein of module. Per niveau staan dezelfde webonderdelen als `scripts/liber-webparts.json` plaatst, in de
+opbouw van de echte Introductiepagina.aspx (root drie kolommen, verder één), onder een nagebouwde kop van de
+masterpagina; "namen webonderdelen" zet hun namen erboven. Links naar Liber-sites
 openen de bijbehorende pagina in de mock; voor bestanden en externe links meldt de pagina alleen het adres.
 
 - Data: de echte dump (`../liber-data.json`, `../liber-paginas.json`) als die naast de repo staat, anders de
   fixture `liberMini`. Altijd de fixture: `$env:MOCK_FIXTURE=1; npm run mock`. Andere poort: `$env:PORT=8766`.
 - Volgen, ontvolgen en Editor Tools passen alleen de mock in de browser aan; dat blijft bewaard bij herladen,
   "Mock herstellen" zet alles terug. Er gaat niets naar SharePoint.
-- De pagina laadt de gecompileerde code uit `lib/` met de stylesheet van de webonderdelen, maar zonder de
-  Liber-masterpagina. Voor de echte opmaak en het pakket zelf: de hosted workbench hieronder.
+- Opmaak: eerst `mock/masterpage.css`, de regels uit corev15.css en de Liber-stylesheet die op een echte pagina
+  op de webonderdelen vallen (gemeten 15-12-2026), daarna onze eigen stylesheet, zoals in SharePoint. De rest
+  van de masterpagina (navigatie, logo, lettertypen van Microsoft) is nagebouwd of ontbreekt. Voor het pakket
+  zelf en de echte pagina: de hosted workbench hieronder.
 
 `npm run build` draait dezelfde tests. GitHub Actions (`.github/workflows/build.yml`) doet dat bij elke push
 en zet het `.sppkg` als artefact klaar. Zie `TESTPLAN.md` voor de handmatige testlagen.

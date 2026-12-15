@@ -1,0 +1,67 @@
+/*
+ * Uittreksel van de stylesheets die op een echte Liber-pagina ook op de webonderdelen vallen, zodat de mock
+ * er hetzelfde uitziet. Gemeten op 15-12-2026 op /sites/liber/SitePages/Introductiepagina.aspx: de markup van
+ * de webonderdelen is in de pagina getest tegen elke regel; alleen regels die erop passen staan hier, in de
+ * volgorde van de pagina. Onze eigen stylesheet (liber.css) komt erna, zoals in SharePoint.
+ * Opnieuw meten als de masterpagina of de Liber-stylesheet verandert.
+ */
+
+/* ---- corev15.css (SharePoint) ---- */
+h2 { margin: auto; font-weight: normal; }
+h2 { font-family: "Segoe UI Semilight", "Segoe UI", Segoe, Tahoma, Helvetica, Arial, sans-serif; color: rgb(33, 33, 33); font-weight: 300; }
+h2 { font-size: 1.46em; }
+button { font-family: inherit; font-size: inherit; color: inherit; vertical-align: middle; }
+button { min-width: 6em; padding: 7px 10px; border: 1px solid rgb(166, 166, 166); background-color: rgb(248, 248, 248); margin-left: 10px; font-family: "Segoe UI", Segoe, Tahoma, Helvetica, Arial, sans-serif; font-size: 11px; color: rgb(51, 51, 51); }
+button:hover { border-color: rgb(152, 214, 216); background-color: rgb(197, 233, 234); }
+button:active { border-color: rgb(19, 137, 141); background-color: rgb(152, 214, 216); }
+a:visited { color: rgb(1, 68, 70); text-decoration: none; }
+a:hover, a:active { text-decoration: underline; }
+a:active { color: rgb(1, 68, 70); }
+a { color: rgb(3, 120, 124); text-decoration: none; }
+.ms-webpart-titleText { font-size: 1.46em; }
+.ms-webpart-titleText.ms-webpart-titleText { font-family: "Segoe UI Semilight", "Segoe UI", Segoe, Tahoma, Helvetica, Arial, sans-serif; color: rgb(51, 51, 51); overflow: hidden; text-align: justify; text-overflow: ellipsis; white-space: nowrap; }
+.ms-rtestate-field h2 { line-height: 1.4; color: rgb(3, 120, 124); }
+.js-webpart-titleCell { width: 100%; }
+.js-webpart-titleCell { display: inline-block; }
+.ms-webpart-chrome-title { vertical-align: middle; position: relative; margin-bottom: 2px; }
+
+/* ---- Liber-stylesheet (Style Library/CSS) ---- */
+.ms-webpart-chrome-title { background-color: rgb(1, 92, 167); margin-bottom: 10px; border: none; border-radius: 0.5em; margin-right: 0px !important; }
+.ms-webpart-titleText.ms-webpart-titleText { margin-left: 10px; padding-top: 3px; color: rgb(255, 255, 255) !important; }
+#containerFollowingModules ul li, #containerFollowingCourses ul li, #webcontainer ul li, #StudyGuideContainer ul li { position: relative; padding: 0px !important; background: none !important; border-bottom: 1px solid rgb(223, 223, 223) !important; }
+#containerFollowingModules ul li a, #containerFollowingCourses ul li a, #webcontainer ul li a, #StudyGuideContainer ul li a, #StudyGuideContainer ul li span { display: block; padding: 5px; color: rgb(0, 0, 0); position: relative; cursor: pointer; }
+#containerFollowingModules ul li a:hover, #containerFollowingCourses ul li a:hover, #webcontainer ul li a:hover, #StudyGuideContainer ul li a:hover, #StudyGuideContainer ul li span:hover { background-color: rgb(251, 251, 251); font-weight: bold; cursor: pointer; }
+.listContentFollowingSocial { top: 0px; right: 0px; text-indent: -5000px; width: 1.5em; position: absolute !important; }
+.listContentFollowingSocial:hover { color: rgb(1, 92, 167); background: rgb(255, 255, 255) !important; }
+/* (De ::after-regels met een FontAwesome-icoon zijn weggelaten: onze stylesheet zet die toch uit.) */
+#Results-Compendium-Header { background-color: rgb(202, 0, 108); }
+#Results-Compendium-List { padding-left: 0px; }
+.Results-Compendium-List-Item { display: block; padding: 5px 0px 5px 5px; font-weight: normal; text-decoration: none; border-collapse: initial; font-size: 16px; color: rgb(0, 0, 0) !important; border-bottom: 1px solid rgb(223, 223, 223) !important; }
+.Results-Compendium-List-Item a, .Results-Opdrachten-List-Item a:hover, .Results-Opdrachten-List-Item a:focus, .Results-Opdrachten-List-Item a::before, .Results-Opdrachten-List-Item a:active, .Results-Opdrachten-List-Item a:visited { text-decoration: none; color: rgb(0, 0, 0); padding: 5px; }
+#Results-Opdrachten-Header { background-color: rgb(0, 93, 171); }
+#Results-Opdrachten-List { padding-left: 0px; }
+.Results-Opdrachten-List-Item { display: block; padding: 5px 0px 5px 5px; font-weight: normal; text-decoration: none; border-collapse: initial; font-size: 16px; color: rgb(0, 0, 0) !important; border-bottom: 1px solid rgb(223, 223, 223) !important; }
+.Results-Opdrachten-List-Item a, .Results-Opdrachten-List-Item a:hover, .Results-Opdrachten-List-Item a:focus, .Results-Opdrachten-List-Item a::before, .Results-Opdrachten-List-Item a:active, .Results-Opdrachten-List-Item a:visited { text-decoration: none; color: rgb(0, 0, 0); padding: 5px; }
+#Results-Toetsen-Header { background-color: rgb(180, 210, 0); }
+#Results-Toetsen-List { padding-left: 0px; }
+.Results-Toetsen-List-Item { display: block; padding: 5px 0px 5px 5px; font-weight: normal; text-decoration: none; border-collapse: initial; font-size: 16px; color: rgb(0, 0, 0) !important; border-bottom: 1px solid rgb(223, 223, 223) !important; }
+.Results-Toetsen-List-Item a, .Results-Toetsen-List-Item a:hover, .Results-Toetsen-List-Item a:focus, .Results-Toetsen-List-Item a::before, .Results-Toetsen-List-Item a:active, .Results-Toetsen-List-Item a:visited { text-decoration: none; color: rgb(0, 0, 0); padding: 5px; }
+#EditorBlock-Header { background-color: teal; }
+#EditorBlock-List { padding-left: 0px !important; }
+.EditorBlock-List-Item { display: block; padding: 5px 0px 5px 5px; font-weight: normal; text-decoration: none; border-collapse: initial; font-size: 16px; color: rgb(0, 0, 0) !important; border-bottom: 1px solid rgb(223, 223, 223) !important; }
+.EditorBlock-List-Item a, .EditorBlock-List-Item a:hover, .EditorBlock-List-Item a:focus, .EditorBlock-List-Item a::before, .EditorBlock-List-Item a:active, .EditorBlock-List-Item a:visited { text-decoration: none; color: rgb(0, 0, 0); width: 100%; display: flex; font-weight: 100; font-size: 16px; }
+#Results-Links-Header { background-color: rgb(102, 153, 153); }
+#listContentFollowingCourses-link a, #listContentFollowingCourses-link a:visited, #listContentFollowingCourses-link a:hover { color: rgb(0, 0, 0); font-size: 16px; font-weight: 100; text-decoration: none; }
+#weblistContainer { padding-left: 0px !important; }
+#StudyGuideListContainer { padding-left: 0px !important; }
+#StudyGuideListSubContainer { padding-left: 10px !important; display: none; }
+#listContentFollowingCourses-link a, #listContentFollowingCourses-link a:visited, #listContentFollowingCourses-link a:hover { color: rgb(0, 0, 0); font-size: 16px; font-weight: 100; text-decoration: none; list-style: none; }
+#weblistContent-link, #weblistContent-link a, #weblistContent-link a:visited, #weblistContent-link a:hover, #weblistContent-link span { color: rgb(0, 0, 0); font-size: 16px; font-weight: 100; text-decoration: none; list-style: none; }
+#containerFollowingModules { padding: 0px; }
+#listContainerFollowingModules { overflow: hidden; margin-bottom: 5px; width: 100%; padding: 0px; }
+#listContentFollowingModules-link { padding: 5px; display: block; border-bottom: 1px solid rgb(0, 0, 0); background-color: rgb(2, 124, 224); }
+#listContentFollowingModules-link a, #listContentFollowingModules-link a:visited, #listContentFollowingModules-link a:hover { color: rgb(0, 0, 0); font-size: 16px; font-weight: 100; text-decoration: none; }
+#containerFollowingCourses { padding: 0px; }
+#listContainerFollowingCourses { overflow: hidden; margin-bottom: 5px; width: 100%; padding: 0px; }
+#listContentFollowingCourses-link { padding: 5px; display: block; border-bottom: 1px solid rgb(0, 0, 0); background-color: rgb(2, 124, 224); }
+#listContentFollowingCourses-link a, #listContentFollowingCourses-link a:visited, #listContentFollowingCourses-link a:hover { color: rgb(0, 0, 0); font-size: 16px; font-weight: 100; text-decoration: none; }

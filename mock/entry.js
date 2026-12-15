@@ -15,6 +15,8 @@ import { LIBER_MINI } from '../lib/test/fixtures/liberMini.js';
 
 const h = React.createElement;
 const STORE = 'liber-mock-state';
+const NAMES = 'liber-mock-names';
+let showNames = !!sessionStorage.getItem(NAMES);
 
 async function loadVakken() {
   const saved = sessionStorage.getItem(STORE);
@@ -97,55 +99,77 @@ function setHash(path, role) {
       const w = mock.find(p);
       crumbs.push(
         h('a', { key: p, href: '#', onClick: e => { e.preventDefault(); setHash(p, role); } }, w ? w.t : p),
-        i < parts.length - 1 ? ' › ' : null
+        i < parts.length - 1 ? h('span', { key: p + '>', className: 'chev' }, '›') : null
       );
     }
     const kids = (web.kids || []).map(k =>
       h('option', { key: k.u, value: k.u }, k.t)
     );
 
-    let parts2;
+    // Zelfde webonderdelen en instellingen als scripts/liber-webparts.json per niveau plaatst,
+    // in de opbouw van de echte Introductiepagina.aspx (wikipagina, layoutsTable).
+    const wp = (name, el) => h('div', { key: name, className: 'wpcell' }, showNames ? h('div', { className: 'zlabel' }, name) : null, el);
+    const subsites = mode => wp(`Liber – Domeinen / Modules (${mode})`,
+      h(LiberSubsites, { context: ctx, mode, showStudyGuides: true, showSiteMap: true }));
+    const files = category => wp(`Liber – ${category}`,
+      h(LiberModuleFiles, { context: ctx, category, includePages: true, showSource: false }));
+    let rows;
     if (depth === 0) {
-      parts2 = [
-        ['LiberFollowed (Vakken)', h(LiberFollowed, { context: ctx, kind: 'Vakken', title: 'Mijn vakken' })],
-        ['LiberFollowed (Modules)', h(LiberFollowed, { context: ctx, kind: 'Modules', title: 'Mijn modules' })],
-        ['LiberAllCourses', h(LiberAllCourses, { context: ctx, title: 'Alle vakken', exclude: ['Zoeken'] })]
-      ];
-    } else if (depth === 1 || depth === 2) {
-      parts2 = [
-        [`LiberSubsites (${depth === 1 ? 'Domeinen' : 'Modules'})`,
-          h(LiberSubsites, { context: ctx, mode: depth === 1 ? 'Domeinen' : 'Modules', showStudyGuides: depth === 1, showSiteMap: depth === 1 })],
-        ['LiberEditorTools', h(LiberEditorTools, { context: ctx })]
-      ];
+      // Root: drie kolommen van 33% (Mijn modules | Mijn vakken | Alle vakken)
+      rows = [[
+        wp('Liber – Mijn modules', h(LiberFollowed, { context: ctx, kind: 'Modules', title: 'Mijn modules' })),
+        wp('Liber – Mijn vakken', h(LiberFollowed, { context: ctx, kind: 'Vakken', title: 'Mijn vakken' })),
+        wp('Liber – Alle vakken', h(LiberAllCourses, { context: ctx, title: 'Alle vakken', exclude: ['Zoeken'] }))
+      ].map(el => [el])];
+    } else if (depth === 1) {
+      rows = [[[subsites('Domeinen')]]];
+    } else if (depth === 2) {
+      rows = [[[subsites('Modules')]]];
     } else {
-      parts2 = [
-        ['LiberModuleFiles (Compendium)', h(LiberModuleFiles, { context: ctx, category: 'Compendium', includePages: true, showSource: false })],
-        ['LiberModuleFiles (Opdrachten)', h(LiberModuleFiles, { context: ctx, category: 'Opdrachten', includePages: true, showSource: false })],
-        ['LiberModuleFiles (Toetsen)', h(LiberModuleFiles, { context: ctx, category: 'Toetsen', includePages: true, showSource: false })],
-        ['LiberLinks', h(LiberLinks, { context: ctx })],
-        ['LiberEditorTools', h(LiberEditorTools, { context: ctx })]
-      ];
+      // Module: één kolom; Editor Tools bovenaan (onzichtbaar zonder rechten), Links onder de tabel
+      rows = [[[
+        wp('Liber – Editor Tools', h(LiberEditorTools, { context: ctx })),
+        files('Compendium'),
+        files('Opdrachten'),
+        files('Toetsen'),
+        wp('Liber – Links', h(LiberLinks, { context: ctx }))
+      ]]];
     }
+    const width = rows[0].length === 3 ? '33%' : '100%';
 
     root.render(
       h('div', { key },
+        // Testbalk op de plek van de Microsoft 365-balk
         h('div', { className: 'bar' },
-          h('div', null, h('b', null, `${level}: `), crumbs),
           h('div', null,
-            'Rol: ',
+            h('b', null, `Mock-Liber · ${level}`), '  Rol: ',
             h('select', { value: role, onChange: e => setHash(path, e.target.value) },
               ['leerling', 'docent', 'beheerder'].map(r => h('option', { key: r, value: r }, r))),
             kids.length ? h('span', null, '  Naar: ',
               h('select', { value: '', onChange: e => setHash(e.target.value, role) },
-                [h('option', { key: '', value: '' }, `— ${kids.length} subsites —`), ...kids])) : null,
+                [h('option', { key: '', value: '' }, `— ${kids.length} subsites —`), ...kids])) : null),
+          h('div', null,
+            h('label', null, h('input', { type: 'checkbox', checked: showNames, onChange: e => { showNames = e.target.checked; sessionStorage.setItem(NAMES, showNames ? '1' : ''); render(); } }), ' namen webonderdelen'),
             '  ',
             h('span', { className: 'src' }, state.source),
             '  ',
-            h('button', { onClick: () => { sessionStorage.removeItem(STORE); location.reload(); } }, 'Mock herstellen')
-          )
+            h('button', { onClick: () => { sessionStorage.removeItem(STORE); location.reload(); } }, 'Mock herstellen'))
         ),
-        h('div', { className: depth === 3 ? 'grid module' : 'grid' },
-          parts2.map(([name, el]) => h('section', { key: name, className: 'zone' }, h('div', { className: 'zlabel' }, name), el))
+        // Na te doen kop van de Liber-masterpagina
+        h('div', { className: 'ribbon' }, h('span', null, 'BLADEREN'), h('span', null, 'PAGINA')),
+        h('div', { className: 'titlearea' },
+          h('div', null,
+            h('div', { className: 'pagetitle' }, h('span', { className: 'burger' }, '☰'), web.t),
+            h('div', { className: 'crumbs' }, crumbs)),
+          h('div', { className: 'helplinks' }, h('div', null, '? Help'), h('div', null, '▭ Feedback'), h('div', null, '⌕ Zoeken')),
+          h('div', { className: 'logo' }, 'LIBER', h('small', null, 'COORNHERT'))
+        ),
+        h('div', { id: 'contentBox', className: 'ms-rtestate-field' },
+          h('table', { id: 'layoutsTable' }, h('tbody', null,
+            rows.map((row, i) => h('tr', { key: i },
+              row.map((cell, j) => h('td', { key: j, style: { width, padding: width === '33%' ? 1 : 0 } },
+                h('div', { className: 'ms-rte-layoutszone-inner' }, cell)))))
+          ))
         )
       )
     );

@@ -43,6 +43,7 @@ const FILES = {
   '/index.html': path.join(__dirname, 'index.html'),
   '/bundle.js': path.join(OUT, 'bundle.js'),
   '/liber.css': path.join(OUT, 'liber.css'),
+  '/masterpage.css': path.join(__dirname, 'masterpage.css'),
   ...(USE_DUMP && {
     '/liber-data.json': path.join(ROOT, '..', 'liber-data.json'),
     '/liber-paginas.json': path.join(ROOT, '..', 'liber-paginas.json')

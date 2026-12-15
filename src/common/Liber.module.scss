@@ -27,10 +27,11 @@
     .ms-webpart-titleText.ms-webpart-titleText {
       color: #fff !important;
       margin: 0 0 0 10px;
-      padding: 3px 0 5px;
+      // Zoals op de echte pagina gemeten (15-12-2026): alleen 3px boven, gewicht 300 (corev15), balk 33px hoog
+      padding: 3px 0 0;
       font-family: "Segoe UI Semilight", "Segoe UI", "Segoe", Tahoma, Helvetica, Arial, sans-serif;
       font-size: 1.46em; // ~19px, zoals SharePoint 2013
-      font-weight: normal;
+      font-weight: 300;
       line-height: 1.4;
     }
 

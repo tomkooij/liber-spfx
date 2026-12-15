@@ -3,16 +3,39 @@
 <head>
 <meta charset="utf-8">
 <title>Mock-Liber</title>
+<link rel="stylesheet" href="masterpage.css">
 <link rel="stylesheet" href="liber.css">
 <style>
-  body { margin: 0; background: #f4f4f4; font-family: "Segoe UI", sans-serif; }
-  .bar { position: sticky; top: 0; z-index: 5; background: #fff8d6; border-bottom: 1px solid #d8c66a;
-         padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; }
-  .bar a { color: #015ca7; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; padding: 16px; align-items: start; }
-  .zone { background: #fff; border: 1px dashed #bbb; padding: 10px; }
+  /* Na te doen: de echte Introductiepagina.aspx op de Liber-masterpagina (gemeten op 15-12-2026, venster 1024 px). */
+  body { margin: 0; background: #fcfcfc; color: #333; font: 13px "Segoe UI", Segoe, Tahoma, Helvetica, Arial, sans-serif; }
+
+  /* Testbalk van de mock, op de plek van de zwarte Microsoft 365-balk (50 px) */
+  .bar { height: 50px; box-sizing: border-box; background: #fff8d6; border-bottom: 1px solid #d8c66a;
+         padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; }
   .src { color: #8a7a20; font-size: 12px; }
-  .zlabel { font: 11px Consolas, monospace; color: #888; margin-bottom: 6px; }
+
+  /* Ribbon (35 px) en titelgebied van de masterpagina */
+  .ribbon { height: 35px; background: #f0f0f0; display: flex; align-items: center; gap: 22px; padding: 0 16px;
+            font-size: 11px; color: #444; }
+  .titlearea { position: relative; display: flex; align-items: flex-start; padding: 8px 10px 12px;
+               background: #fff; box-shadow: 0 2px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+  .titlearea > div:first-child { flex: 1; }
+  .pagetitle { font: 26px "Segoe UI", Segoe, Tahoma, sans-serif; color: #000; line-height: 1.3; }
+  .burger { display: inline-block; width: 40px; font-size: 24px; }
+  .crumbs { font: 13px "Segoe UI Light", "Segoe UI", sans-serif; color: #999; margin-top: 2px; }
+  .crumbs a { color: #999; text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .chev { color: #333; margin: 0 4px; font-weight: bold; }
+  .helplinks { font-size: 11px; color: #000; line-height: 1.25; margin: 4px 18px 0 0; }
+  .logo { font: bold 26px "Segoe UI", sans-serif; color: #1c3d6e; letter-spacing: 1px; line-height: 1; margin-top: 6px; text-align: right; }
+  .logo small { display: block; font-size: 9px; font-weight: normal; letter-spacing: 1px; color: #666; }
+
+  /* Inhoud: #contentBox met marge 0 15px, wikipagina met layoutsTable */
+  #contentBox { margin: 0 15px; }
+  #layoutsTable { width: 100%; border-collapse: separate; border-spacing: 0; }
+  #layoutsTable td { vertical-align: top; }
+  .wpcell { margin-bottom: 20px; }
+  .zlabel { font: 11px Consolas, monospace; color: #b08a00; margin: 0 0 2px 2px; }
 </style>
 </head>
 <body>
