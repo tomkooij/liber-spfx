@@ -15,10 +15,13 @@ export interface IFileLinks {
 const OFFICE: Record<string, { kind: AppKind; scheme: string }> = {
   doc: { kind: 'word', scheme: 'ms-word' },
   docx: { kind: 'word', scheme: 'ms-word' },
+  docm: { kind: 'word', scheme: 'ms-word' },
   xls: { kind: 'excel', scheme: 'ms-excel' },
   xlsx: { kind: 'excel', scheme: 'ms-excel' },
+  xlsm: { kind: 'excel', scheme: 'ms-excel' },
   ppt: { kind: 'powerpoint', scheme: 'ms-powerpoint' },
-  pptx: { kind: 'powerpoint', scheme: 'ms-powerpoint' }
+  pptx: { kind: 'powerpoint', scheme: 'ms-powerpoint' },
+  pptm: { kind: 'powerpoint', scheme: 'ms-powerpoint' }
 };
 
 /**

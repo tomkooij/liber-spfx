@@ -19,9 +19,12 @@ const SiteMap: React.FC<{ context: WebPartContext; domains: ILiberWeb[] }> = ({ 
   const [open, setOpen] = React.useState(false);
   const [nodes, setNodes] = React.useState<IDomainNode[] | undefined>(undefined);
   const loadedFor = React.useRef<ILiberWeb[] | undefined>(undefined);
-  const mounted = React.useRef(true);
-  React.useEffect(() => () => {
-    mounted.current = false;
+  const mounted = React.useRef(false);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   React.useEffect(() => {

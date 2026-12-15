@@ -81,7 +81,7 @@ $siteUri = [uri]$SiteUrl
 $origin = "$($siteUri.Scheme)://$($siteUri.Host)"
 $siteRel = $siteUri.AbsolutePath.TrimEnd('/')
 $startRel = if ($Scope) { '/' + $Scope.Trim('/') } else { $siteRel }
-if (-not $startRel.StartsWith($siteRel, [StringComparison]::OrdinalIgnoreCase)) {
+if (-not (Test-UnderPath -Parent $siteRel -Path $startRel)) {
     throw "-Scope $Scope does not lie within $siteRel"
 }
 
@@ -152,9 +152,7 @@ Invoke-Query $startContext
 $webs = @([pscustomobject]@{ ServerRelativeUrl = $startWeb.ServerRelativeUrl; Title = $startWeb.Title })
 if (-not $NoRecurse) {
     Write-Host 'Collecting subsites (this can take a minute)...'
-    $connection = Connect-PnPOnline -Url ($origin + $startRel) -ClientId $ClientId -Interactive -ReturnConnection
-    $webs += @(Get-PnPSubWeb -Recurse -Connection $connection -Includes ServerRelativeUrl, Title |
-        ForEach-Object { [pscustomobject]@{ ServerRelativeUrl = $_.ServerRelativeUrl; Title = $_.Title } })
+    $webs += @(Get-LiberSubWebs -WebServerRelativeUrl $startWeb.ServerRelativeUrl)
 }
 $webs = @($webs | Sort-Object ServerRelativeUrl)
 Write-Host "$($webs.Count) site(s) found."

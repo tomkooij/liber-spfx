@@ -69,6 +69,13 @@ Assert-Equal (Get-LiberLevel '/sites/liber' '/sites/liber') 0 'root'
 Assert-Equal (Get-LiberLevel '/sites/liber' '/sites/liber/Natuurkunde') 1 'vak'
 Assert-Equal (Get-LiberLevel '/sites/liber' '/sites/liber/Natuurkunde/Onderbouw/Licht/') 3 'module'
 Assert-Equal (Get-LiberLevel '/sites/liber' '/sites/andere/X') (-1) 'buiten Liber'
+Assert-Equal (Get-LiberLevel '/sites/liber' '/sites/liber2/X') (-1) 'andere site met hetzelfde begin'
+Assert-Equal (Get-LiberLevel '/sites/liber' '/SITES/LIBER/Natuurkunde') 1 'hoofdletters'
+
+Write-Host 'Test-UnderPath' -ForegroundColor Cyan
+Assert-True (Test-UnderPath '/sites/liber' '/sites/liber') 'zelfde pad'
+Assert-True (Test-UnderPath '/sites/liber/' '/sites/liber/ZZTestLiber') 'eronder'
+Assert-True (-not (Test-UnderPath '/sites/liber' '/sites/liber2/ZZTestLiber')) 'niet /sites/liber2'
 
 Write-Host 'Get-LiberPagePlan: modulepagina' -ForegroundColor Cyan
 $plan = Get-LiberPagePlan -Mapping $mapping -Level 3 -WebParts $moduleWebParts -WikiHtml $moduleWiki
@@ -100,6 +107,8 @@ $i = 0
 foreach ($k in $ids.Keys) { $map[$ids[$k]] = ('aaaaaaaa-0000-0000-0000-00000000000' + $i++) }
 $newWiki = Update-WikiWebPartIds -WikiHtml $moduleWiki -Map $map
 Assert-Equal @(Get-WikiWebPartIds $newWiki | Sort-Object) @($map.Values | Sort-Object) 'alle markeringen wijzen naar de nieuwe ids'
+$quoteId = '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0'
+Assert-Equal @(Get-WikiWebPartIds "<div id='div_$quoteId'></div>") @($quoteId) 'enkele aanhalingstekens'
 Assert-True ($newWiki -notmatch $ids.comp) 'geen oude id meer in de tekst'
 Assert-True ($newWiki -match '<p>Eigen tekst van de docent</p>') 'eigen tekst blijft staan'
 Assert-Equal ($newWiki.Length - $moduleWiki.Length) 0 'verder niets veranderd (zelfde lengte)'

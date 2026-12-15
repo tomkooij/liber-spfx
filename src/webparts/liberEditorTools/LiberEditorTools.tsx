@@ -2,16 +2,19 @@ import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import { SPPermission } from '@microsoft/sp-page-context';
 import styles from '../../common/Liber.module.scss';
-import { deleteCurrentWeb, renameCurrentWeb } from '../../common/liberApi';
+import { deleteCurrentWeb, getLiberLevel, renameCurrentWeb } from '../../common/liberApi';
 import { ChevronIcon } from '../../common/Icons';
 
 /**
  * Vervangt EditorTools.js. Alleen zichtbaar voor gebruikers met editListItems op de module.
- * Hernoemen en verwijderen werken op de subsite waarin het webonderdeel staat.
+ * Hernoemen en verwijderen werken op de subsite waarin het webonderdeel staat. Die twee vragen
+ * manageWeb en staan er alleen op een module (niveau 3), zodat een verkeerd geplaatst webonderdeel
+ * nooit een vak of domein kan verwijderen.
  */
 const LiberEditorTools: React.FC<{ context: WebPartContext }> = ({ context }) => {
   const web = context.pageContext.web;
   const canEdit = web.permissions.hasPermission(SPPermission.editListItems);
+  const canManageModule = getLiberLevel(context) === 3 && web.permissions.hasPermission(SPPermission.manageWeb);
 
   const [open, setOpen] = React.useState(false);
   const [renameOpen, setRenameOpen] = React.useState(false);
@@ -27,7 +30,7 @@ const LiberEditorTools: React.FC<{ context: WebPartContext }> = ({ context }) =>
 
   const doRename = async (): Promise<void> => {
     const title = newTitle.trim();
-    if (!title) return;
+    if (!title || busy) return;
     if (!window.confirm(`Weet je zeker dat je de module wilt hernoemen naar "${title}"?`)) return;
     setBusy('Module wordt hernoemd…');
     setError(undefined);
@@ -41,6 +44,7 @@ const LiberEditorTools: React.FC<{ context: WebPartContext }> = ({ context }) =>
   };
 
   const doDelete = async (): Promise<void> => {
+    if (busy) return;
     if (!window.confirm(`Weet je zeker dat je de module "${web.title}" wilt verwijderen?`)) return;
     // Extra controle t.o.v. het origineel: dit verwijdert de hele subsite met alle inhoud.
     const typed = window.prompt(`Typ de naam van de module ("${web.title}") om het verwijderen te bevestigen:`);
@@ -73,37 +77,47 @@ const LiberEditorTools: React.FC<{ context: WebPartContext }> = ({ context }) =>
         <ul id="EditorBlock-List">
           {busy && <li className="EditorBlock-List-Item liber-empty">{busy}</li>}
           {error && <li className="EditorBlock-List-Item liber-error">{error}</li>}
-          <li className="EditorBlock-List-Item">
-            <button type="button" className="liber-linkbutton" onClick={() => setRenameOpen(!renameOpen)}>
-              Module hernoemen
-            </button>
-            {renameOpen && (
-              <div id="CreateWebForm">
-                <span>
-                  Titel:{' '}
-                  <input
-                    type="text"
-                    value={newTitle}
-                    onChange={e => setNewTitle(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        doRename().catch(() => undefined);
-                      }
-                    }}
-                  />
-                </span>
-                <button type="button" className="liber-linkbutton" style={{ width: 'auto' }} onClick={() => doRename()}>
-                  Hernoemen
+          {canManageModule && (
+            <>
+              <li className="EditorBlock-List-Item">
+                <button type="button" className="liber-linkbutton" onClick={() => setRenameOpen(!renameOpen)}>
+                  Module hernoemen
                 </button>
-              </div>
-            )}
-          </li>
-          <li className="EditorBlock-List-Item">
-            <button type="button" className="liber-linkbutton" onClick={() => doDelete()}>
-              Module verwijderen
-            </button>
-          </li>
+                {renameOpen && (
+                  <div id="CreateWebForm">
+                    <span>
+                      Titel:{' '}
+                      <input
+                        type="text"
+                        value={newTitle}
+                        onChange={e => setNewTitle(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            doRename().catch(() => undefined);
+                          }
+                        }}
+                      />
+                    </span>
+                    <button
+                      type="button"
+                      className="liber-linkbutton"
+                      style={{ width: 'auto' }}
+                      disabled={!!busy}
+                      onClick={() => doRename()}
+                    >
+                      Hernoemen
+                    </button>
+                  </div>
+                )}
+              </li>
+              <li className="EditorBlock-List-Item">
+                <button type="button" className="liber-linkbutton" disabled={!!busy} onClick={() => doDelete()}>
+                  Module verwijderen
+                </button>
+              </li>
+            </>
+          )}
           <li className="EditorBlock-List-Item"><a href={`${webUrl}/Documenten`}>Documenten beheren</a></li>
           <li className="EditorBlock-List-Item"><a href={`${webUrl}/Paginas`}>Paginas beheren</a></li>
           <li className="EditorBlock-List-Item"><a href={`${webUrl}/Lists/Handige%20links`}>Links beheren</a></li>

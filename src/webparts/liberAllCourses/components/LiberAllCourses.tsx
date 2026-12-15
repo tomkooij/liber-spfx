@@ -60,9 +60,12 @@ const LiberAllCourses: React.FC<ILiberAllCoursesProps> = ({ context, title, excl
   // Welke vakken worden al gevolgd? Fouten hier zijn niet erg: dan toont elk vak een plusje.
   React.useEffect(() => {
     let cancelled = false;
+    let latest = 0;
     const load = (): void => {
+      // Alleen het antwoord op de laatste aanvraag telt: een trager, ouder antwoord mag een nieuwere stand niet overschrijven.
+      const call = ++latest;
       getFollowedSites(context)
-        .then(sites => !cancelled && setFollowed(new Set(sites.map(s => normalize(s.uri)))))
+        .then(sites => !cancelled && call === latest && setFollowed(new Set(sites.map(s => normalize(s.uri)))))
         .catch(() => undefined);
     };
     load();
@@ -101,7 +104,7 @@ const LiberAllCourses: React.FC<ILiberAllCoursesProps> = ({ context, title, excl
           )}
           {error && <li id="weblistContent-link" className="liber-error">{error}</li>}
           {state.status === 'done' && state.webs.length === 0 && (
-            <li className="Results-AllCourses-List-Item liber-empty">Geen vakken gevonden</li>
+            <li id="weblistContent-link" className="liber-empty">Geen vakken gevonden</li>
           )}
           {state.status === 'done' &&
             state.webs.map(web => {

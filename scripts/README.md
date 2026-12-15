@@ -85,7 +85,7 @@ cd scripts
 4. **Het hele testvak**, daarna **één echt vak**, bijvoorbeeld `-Scope /sites/liber/Natuurkunde`.
 5. **De rest, per vak.** Daarna als laatste de root: `-Scope /sites/liber -NoRecurse`.
 
-Zonder `-Scope` vraagt `-Apply` om `ALLES` te typen. Met `-Scope` om `ja`. `-Force` slaat die vraag over. `-MaxPages 10` stopt na 10 omgezette pagina's.
+Zonder `-Scope` vraagt `-Apply` om `ALLES` te typen. Met `-Scope` om `ja`. `Restore-LiberPages.ps1 -Apply` vraagt ook om `ja`. `-Force` slaat die vraag over. Een uitgecheckte pagina slaan beide scripts over. `-MaxPages 10` stopt na 10 omgezette pagina's.
 
 ## Beperkingen en wat nog getest moet worden
 

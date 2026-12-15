@@ -1,4 +1,15 @@
-import { displayName, getLiberLevel, liberDepthOfUrl, mapLimited, naturalCompare, toUrlSegment } from './liberApi';
+import type { WebPartContext } from '@microsoft/sp-webpart-base';
+import {
+  displayName,
+  followSite,
+  getLiberLevel,
+  getLiberMasterUrl,
+  getStudyGuides,
+  liberDepthOfUrl,
+  mapLimited,
+  naturalCompare,
+  toUrlSegment
+} from './liberApi';
 import { MockLiber, mockContext, ORIGIN } from '../test/mockLiber';
 import { LIBER_MINI, PATHS } from '../test/fixtures/liberMini';
 
@@ -84,5 +95,36 @@ describe('niveaus in Liber', () => {
     expect(liberDepthOfUrl(ctx, `${ORIGIN}/sites/liberatie/Natuurkunde`)).toBe(-1);
     expect(liberDepthOfUrl(ctx, `${ORIGIN}/sites/andere/Natuurkunde`)).toBe(-1);
     expect(liberDepthOfUrl(ctx, 'https://example.org/sites/liber/Natuurkunde')).toBe(-1);
+  });
+});
+
+/** Context met één vast antwoord op elk verzoek, voor randgevallen die de mock-Liber niet maakt. */
+function fixedContext(webPath: string, status: number, body: unknown): WebPartContext {
+  const respond = async (): Promise<unknown> => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+  return {
+    spHttpClient: { get: respond, post: respond },
+    pageContext: {
+      web: { absoluteUrl: ORIGIN + webPath, serverRelativeUrl: webPath },
+      site: { absoluteUrl: `${ORIGIN}/sites/liber`, serverRelativeUrl: '/sites/liber' }
+    }
+  } as unknown as WebPartContext;
+}
+
+describe('foutmeldingen en randgevallen', () => {
+  test('fout bij odata=verbose geeft de tekst van SharePoint, niet [object Object]', async () => {
+    const ctx = fixedContext('/sites/liber', 500, { error: { code: '-1', message: { lang: 'nl-NL', value: 'Toegang geweigerd' } } });
+    await expect(followSite(ctx, `${ORIGIN}/sites/liber/Natuurkunde`)).rejects.toThrow('HTTP 500: Toegang geweigerd');
+  });
+
+  test('studiewijzers: mappen blijven, ook als de hoofdletters van de URL afwijken', async () => {
+    const ctx = fixedContext('/sites/liber/natuurkunde', 200, {
+      value: [{ FileRef: '/sites/liber/Natuurkunde/Vakinhoud/Leerjaar 1/Studiewijzer.docx', FileLeafRef: 'Studiewijzer.docx', FSObjType: 0 }]
+    });
+    const files = await getStudyGuides(ctx);
+    expect(files.map(f => f.path)).toEqual(['Leerjaar 1/Studiewijzer.docx']);
+  });
+
+  test('masterpagina volgt de sitecollectie', () => {
+    expect(getLiberMasterUrl(fixedContext('/sites/liber/Natuurkunde', 200, {}))).toBe('/sites/liber/_catalogs/masterpage/SPEYK.master');
   });
 });

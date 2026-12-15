@@ -2,5 +2,6 @@
 export class SPPermission {
   public static readonly editListItems: SPPermission = new SPPermission('editListItems');
   public static readonly manageSubwebs: SPPermission = new SPPermission('manageSubwebs');
+  public static readonly manageWeb: SPPermission = new SPPermission('manageWeb');
   public constructor(public readonly name: string) {}
 }

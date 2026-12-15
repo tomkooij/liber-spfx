@@ -271,7 +271,7 @@ export type MockRole = 'leerling' | 'docent' | 'beheerder';
 
 /**
  * Nep-WebPartContext voor een pagina in de mock-Liber.
- * leerling: alleen lezen; docent: editListItems; beheerder: ook manageSubwebs.
+ * leerling: alleen lezen; docent: editListItems; beheerder: ook manageSubwebs en manageWeb.
  */
 export function mockContext(mock: MockLiber, path: string, role: MockRole = 'leerling'): WebPartContext {
   const web = mock.find(path);
@@ -279,7 +279,10 @@ export function mockContext(mock: MockLiber, path: string, role: MockRole = 'lee
   const serverRelativeUrl = toServerRelative(path);
   const granted = new Set<SPPermission>();
   if (role !== 'leerling') granted.add(SPPermission.editListItems);
-  if (role === 'beheerder') granted.add(SPPermission.manageSubwebs);
+  if (role === 'beheerder') {
+    granted.add(SPPermission.manageSubwebs);
+    granted.add(SPPermission.manageWeb);
+  }
   return {
     spHttpClient: mock,
     pageContext: {

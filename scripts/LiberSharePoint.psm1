@@ -46,6 +46,31 @@ function Get-WebContext {
     }
 }
 
+function Get-LiberSubWebs {
+    <#
+    All subsites below a web (recursively), with the login of Connect-LiberSite and the retries of Invoke-Query.
+    Returns objects with ServerRelativeUrl and Title, parents before children.
+    #>
+    param([Parameter(Mandatory)][string]$WebServerRelativeUrl)
+    if (-not $script:RootContext) { throw 'Call Connect-LiberSite first.' }
+    $context = $script:RootContext
+    $result = [System.Collections.Generic.List[object]]::new()
+    $queue = [System.Collections.Generic.Queue[string]]::new()
+    $queue.Enqueue($WebServerRelativeUrl)
+    while ($queue.Count -gt 0) {
+        $webs = $context.Site.OpenWeb($queue.Dequeue()).Webs
+        $context.Load($webs)
+        Invoke-Query $context
+        foreach ($w in $webs) {
+            $result.Add([pscustomobject]@{ ServerRelativeUrl = $w.ServerRelativeUrl; Title = $w.Title })
+            $queue.Enqueue($w.ServerRelativeUrl)
+        }
+        Write-Progress -Activity 'Collecting subsites' -Status "$($result.Count) found"
+    }
+    Write-Progress -Activity 'Collecting subsites' -Completed
+    $result
+}
+
 function Read-LiberPage {
     <#
     Reads a wiki page: wiki text, list item, web part manager and all web parts with their XML.
@@ -132,5 +157,5 @@ function Set-WikiHtml {
     Invoke-Query $Context
 }
 
-Export-ModuleMember -Function Connect-LiberSite, Invoke-Query, Get-WebContext, Read-LiberPage,
+Export-ModuleMember -Function Connect-LiberSite, Invoke-Query, Get-WebContext, Get-LiberSubWebs, Read-LiberPage,
     Add-WebPartsToWikiZone, Remove-PageWebParts, Set-WikiHtml

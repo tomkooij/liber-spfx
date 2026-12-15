@@ -63,7 +63,7 @@ const LiberModuleFiles: React.FC<ILiberModuleFilesProps> = ({ context, category,
                 {links.appUrl && links.appKind && (
                   <a
                     href={links.appUrl}
-                    title="Klik hier om te openen in Office app"
+                    title={links.appKind === 'pdf' ? 'Klik hier om de PDF te openen' : 'Klik hier om te openen in Office app'}
                     {...(links.appNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
                     <AppIcon kind={links.appKind} />

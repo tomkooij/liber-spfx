@@ -13,7 +13,10 @@ describe('getFileLinks', () => {
     ['docx', 'ms-word', 'word'],
     ['doc', 'ms-word', 'word'],
     ['xlsx', 'ms-excel', 'excel'],
-    ['pptx', 'ms-powerpoint', 'powerpoint']
+    ['pptx', 'ms-powerpoint', 'powerpoint'],
+    ['docm', 'ms-word', 'word'],
+    ['xlsm', 'ms-excel', 'excel'],
+    ['pptm', 'ms-powerpoint', 'powerpoint']
   ])('%s: browser met ?web=1 en desktop-app via %s', (ext, scheme, kind) => {
     const links = getFileLinks(file(`${BASE}/Les 9.${ext}`), ORIGIN);
     const absolute = `${ORIGIN}${BASE}/Les%209.${ext}`;

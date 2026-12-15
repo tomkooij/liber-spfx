@@ -31,6 +31,12 @@ const NO_METADATA = {
   'odata-version': ''
 };
 
+const VERBOSE = {
+  Accept: 'application/json;odata=verbose',
+  'Content-Type': 'application/json;odata=verbose',
+  'odata-version': ''
+};
+
 function escapeODataString(value: string): string {
   return value.replace(/'/g, "''");
 }
@@ -40,7 +46,9 @@ async function readJson<T>(response: SPHttpClientResponse): Promise<T> {
     let detail = '';
     try {
       const body = await response.json();
-      detail = body?.['odata.error']?.message?.value ?? body?.error?.message ?? '';
+      // nometadata: { 'odata.error': { message: { value } } }; verbose: { error: { message: { value } } }
+      const message = body?.['odata.error']?.message ?? body?.error?.message;
+      detail = typeof message === 'string' ? message : message?.value ?? '';
     } catch {
       /* geen JSON-body */
     }
@@ -236,7 +244,8 @@ export async function getSubwebs(context: WebPartContext, webAbsoluteUrl: string
 export async function getStudyGuides(context: WebPartContext): Promise<IStudyGuideFile[]> {
   const webUrl = context.pageContext.web.absoluteUrl;
   const webRel = context.pageContext.web.serverRelativeUrl.replace(/\/$/, '');
-  const prefix = `${webRel}/Vakinhoud/`;
+  // Hoofdletterongevoelig vergelijken: Liber-URL's hebben niet overal dezelfde hoofdletters.
+  const prefix = `${webRel}/Vakinhoud/`.toLowerCase();
   const viewXml =
     '<View Scope="RecursiveAll"><Query><Where>' +
     '<Eq><FieldRef Name="FSObjType"/><Value Type="Integer">0</Value></Eq>' +
@@ -259,7 +268,7 @@ export async function getStudyGuides(context: WebPartContext): Promise<IStudyGui
       const typeFromName = leaf.includes('.') ? leaf.substring(leaf.lastIndexOf('.') + 1) : '';
       return {
         fileRef,
-        path: fileRef.startsWith(prefix) ? fileRef.substring(prefix.length) : leaf,
+        path: fileRef.toLowerCase().startsWith(prefix) ? fileRef.substring(prefix.length) : leaf,
         fileType: String(item.File_x0020_Type || typeFromName).toLowerCase()
       };
     });
@@ -271,8 +280,13 @@ export const WEB_TEMPLATES = {
   Module: '{1DCEB0EE-6C7B-456C-867F-0DB968EB45A1}#Module template incl links'
 } as const;
 
-// Bestandsnaam van de bestaande masterpagina van Liber; nodig om nieuwe subsites dezelfde opmaak te geven.
-export const LIBER_MASTER = '/sites/liber/_catalogs/masterpage/SPEYK.master';
+/**
+ * De bestaande masterpagina van Liber (SPEYK.master in de sitecollectie);
+ * nodig om nieuwe subsites dezelfde opmaak te geven.
+ */
+export function getLiberMasterUrl(context: WebPartContext): string {
+  return `${context.pageContext.site.serverRelativeUrl.replace(/\/$/, '')}/_catalogs/masterpage/SPEYK.master`;
+}
 
 /**
  * Maakt een subsite onder de huidige web, zoals CreateWebsite() in SiteStructure.js:
@@ -290,13 +304,8 @@ export async function createSubweb(
   }
   const webUrl = context.pageContext.web.absoluteUrl;
 
-  const verbose = {
-    Accept: 'application/json;odata=verbose',
-    'Content-Type': 'application/json;odata=verbose',
-    'odata-version': ''
-  };
   const createResponse = await context.spHttpClient.post(`${webUrl}/_api/web/webinfos/add`, SPHttpClient.configurations.v1, {
-    headers: verbose,
+    headers: VERBOSE,
     body: JSON.stringify({
       parameters: {
         __metadata: { type: 'SP.WebInfoCreationInformation' },
@@ -310,20 +319,14 @@ export async function createSubweb(
     })
   });
   if (!createResponse.ok) {
-    let detail = '';
-    try {
-      const body = await createResponse.json();
-      detail = body?.error?.message?.value ?? '';
-    } catch {
-      /* geen JSON */
-    }
-    throw new Error(`HTTP ${createResponse.status}${detail ? `: ${detail}` : ''}`);
+    await readJson(createResponse); // gooit een fout met de melding van SharePoint
   }
 
   const newWebAbsolute = `${webUrl.replace(/\/$/, '')}/${urlSegment}`;
+  const master = getLiberMasterUrl(context);
   const masterResponse = await context.spHttpClient.post(`${newWebAbsolute}/_api/web`, SPHttpClient.configurations.v1, {
     headers: { ...NO_METADATA, 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' },
-    body: JSON.stringify({ MasterUrl: LIBER_MASTER, CustomMasterUrl: LIBER_MASTER })
+    body: JSON.stringify({ MasterUrl: master, CustomMasterUrl: master })
   });
   if (!masterResponse.ok) {
     throw new Error(`Subsite aangemaakt, maar de masterpagina instellen mislukte (HTTP ${masterResponse.status}).`);
@@ -338,12 +341,6 @@ export interface ILiberFollowedSite {
   /** Absolute URL zoals SharePoint die bij het volgen opslaat */
   uri: string;
 }
-
-const VERBOSE = {
-  Accept: 'application/json;odata=verbose',
-  'Content-Type': 'application/json;odata=verbose',
-  'odata-version': ''
-};
 
 function socialEndpoint(context: WebPartContext): string {
   return `${context.pageContext.web.absoluteUrl.replace(/\/$/, '')}/_api/social.following`;

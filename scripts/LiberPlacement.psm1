@@ -105,7 +105,7 @@ function Get-WikiWebPartIds {
     <# All web part ids that the wiki text refers to (div_<id> markers), in lowercase. #>
     param([string]$WikiHtml)
     if (-not $WikiHtml) { return @() }
-    @([regex]::Matches($WikiHtml, 'id="div_(' + $script:GuidPattern + ')"', 'IgnoreCase') |
+    @([regex]::Matches($WikiHtml, 'id=["'']div_(' + $script:GuidPattern + ')["'']', 'IgnoreCase') |
         ForEach-Object { $_.Groups[1].Value.ToLowerInvariant() } | Select-Object -Unique)
 }
 
@@ -192,12 +192,20 @@ function Get-LiberPagePlan {
     }
 }
 
+function Test-UnderPath {
+    <# True if $Path is $Parent itself or lies below it (case-insensitive; /sites/liber2 is not below /sites/liber). #>
+    param([string]$Parent, [string]$Path)
+    $p = $Parent.TrimEnd('/')
+    $x = $Path.TrimEnd('/')
+    ($x -ieq $p) -or $x.StartsWith("$p/", [StringComparison]::OrdinalIgnoreCase)
+}
+
 function Get-LiberLevel {
     <# 0 = root, 1 = vak, 2 = domein, 3 = module (number of segments after the site collection). #>
     param([string]$SiteServerRelativeUrl, [string]$WebServerRelativeUrl)
     $site = $SiteServerRelativeUrl.TrimEnd('/')
     $web = $WebServerRelativeUrl.TrimEnd('/')
-    if (-not $web.StartsWith($site, [StringComparison]::OrdinalIgnoreCase)) { return -1 }
+    if (-not (Test-UnderPath -Parent $site -Path $web)) { return -1 }
     @($web.Substring($site.Length).Split('/') | Where-Object { $_ }).Count
 }
 
@@ -208,4 +216,4 @@ function Get-SafeFolderName {
 }
 
 Export-ModuleMember -Function Get-LiberMapping, Get-ContentLinkScript, Get-ClientSideComponentId, New-LiberWebPartXml,
-    Get-WikiWebPartIds, Update-WikiWebPartIds, Get-LiberPagePlan, Get-LiberLevel, Get-SafeFolderName
+    Get-WikiWebPartIds, Update-WikiWebPartIds, Get-LiberPagePlan, Test-UnderPath, Get-LiberLevel, Get-SafeFolderName

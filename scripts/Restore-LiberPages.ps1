@@ -26,6 +26,8 @@ param(
     # Only page folders whose name contains this text (e.g. "Natuurkunde__Onderbouw")
     [string]$Filter,
     [switch]$Apply,
+    # Skip the confirmation question for -Apply.
+    [switch]$Force,
     [string]$OutputFolder = (Join-Path $PSScriptRoot 'output')
 )
 
@@ -43,6 +45,11 @@ $folders = @(Get-ChildItem -LiteralPath $BackupFolder -Directory |
     Where-Object { (Test-Path (Join-Path $_.FullName 'result.json')) -and (-not $Filter -or $_.Name -like "*$Filter*") })
 Write-Host "Restore - $mode - $($folders.Count) page(s) in $BackupFolder" -ForegroundColor Cyan
 if (-not $folders) { return }
+
+if ($Apply -and -not $Force) {
+    $answer = Read-Host "$($folders.Count) page(s) are really being restored. Type 'ja' to continue"
+    if ($answer -cne 'ja') { Write-Host 'Stopped, nothing changed.'; return }
+}
 
 Connect-LiberSite -SiteUrl $SiteUrl -ClientId $ClientId
 
@@ -64,6 +71,7 @@ foreach ($folder in $folders) {
         $context = Get-WebContext $meta.WebUrl
         $page = Read-LiberPage -Context $context -PageUrl $meta.PageUrl
         if (-not $page) { throw 'Page no longer exists.' }
+        if ($page.CheckedOut) { throw 'Page is checked out; check it in first.' }
         $present = @($page.WebParts | ForEach-Object { $_.Id })
         $spfxStillThere = @($oldToNew.Values | Where-Object { $present -contains $_ })
 
@@ -80,7 +88,8 @@ foreach ($folder in $folders) {
                 Set-WikiHtml -Context $context -Item $page.Item -Html (Update-WikiWebPartIds -WikiHtml $wiki -Map $backMap)
             } catch {
                 $wikiError = $_.Exception.Message
-                Remove-PageWebParts -Context $context -Manager $page.Manager -Ids $reimportedIds
+                try { Remove-PageWebParts -Context $context -Manager $page.Manager -Ids $reimportedIds }
+                catch { Write-Warning "Removing the re-imported CEWPs failed as well: $($_.Exception.Message)" }
                 throw "Writing back the wiki text failed, page unchanged: $wikiError"
             }
             # 3. Remove the SPFx web parts
