@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
-import { createSubweb, WEB_TEMPLATES } from '../../../common/liberApi';
+import { createSubweb, toUrlSegment, WEB_TEMPLATES } from '../../../common/liberApi';
 
 /** Editor Tools van SiteStructureAlleVakken.js: "Vak toevoegen" (alleen op de root, met manageSubwebs). */
 const CourseEditorTools: React.FC<{ context: WebPartContext }> = ({ context }) => {
@@ -59,7 +59,7 @@ const CourseEditorTools: React.FC<{ context: WebPartContext }> = ({ context }) =
               </button>
               {title.trim() && (
                 <span className="liber-source-badge">
-                  URL: {context.pageContext.web.serverRelativeUrl.replace(/\/$/, '')}/{title.replace(/[^A-Z0-9]/gi, '')}
+                  URL: {context.pageContext.web.serverRelativeUrl.replace(/\/$/, '')}/{toUrlSegment(title)}
                 </span>
               )}
             </div>

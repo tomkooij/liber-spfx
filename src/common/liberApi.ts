@@ -283,7 +283,7 @@ export async function createSubweb(
   title: string,
   template: (typeof WEB_TEMPLATES)[keyof typeof WEB_TEMPLATES]
 ): Promise<string> {
-  const urlSegment = title.replace(/[^A-Z0-9]/gi, '');
+  const urlSegment = toUrlSegment(title);
   if (!urlSegment) {
     throw new Error('De titel moet letters of cijfers bevatten.');
   }
@@ -414,6 +414,25 @@ export function notifyFollowedChanged(): void {
 }
 
 // ---------- hulpfuncties ----------
+
+/** URL-deel van een nieuwe subsite, zoals de oude scripts: alleen A–Z en 0–9 blijven over. */
+export function toUrlSegment(title: string): string {
+  return title.replace(/[^A-Z0-9]/gi, '');
+}
+
+/** Voert taken uit met maximaal `limit` tegelijk, om throttling (HTTP 429) te voorkomen. */
+export async function mapLimited<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
 
 const collator = new Intl.Collator('nl', { numeric: true, sensitivity: 'base' });
 

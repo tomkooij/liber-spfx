@@ -1,0 +1,18 @@
+{
+  // Breidt de Jest-instellingen van de SPFx-rig uit.
+  // De SharePoint-pakketten laden buiten SharePoint niet; in tests vervangen door kleine stand-ins.
+  "extends": "@microsoft/spfx-web-build-rig/profiles/default/config/jest.config.json",
+
+  "moduleNameMapper": {
+    "^@microsoft/sp-http$": "<rootDir>/lib-commonjs/test/stubs/spHttp.js",
+    "^@microsoft/sp-page-context$": "<rootDir>/lib-commonjs/test/stubs/spPageContext.js"
+  },
+
+  "collectCoverageFrom": [
+    "lib-commonjs/common/**/*.js",
+    "lib-commonjs/webparts/**/components/**/*.js",
+    "lib-commonjs/webparts/liberLinks/LiberLinks.js",
+    "lib-commonjs/webparts/liberEditorTools/LiberEditorTools.js",
+    "!lib-commonjs/**/*.test.js"
+  ]
+}

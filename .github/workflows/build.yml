@@ -1,0 +1,42 @@
+name: Build en tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Afhankelijkheden installeren
+        run: npm ci
+
+      # Lint, TypeScript, unittests en componenttests tegen de mock-Liber, daarna het .sppkg-pakket.
+      # De test met de volledige Liber-dump wordt hier overgeslagen: die dump staat niet in de repo.
+      - name: Bouwen en testen
+        run: npm run build
+
+      - name: Testresultaten
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testresultaten
+          path: |
+            jest-output/JUnit.xml
+            jest-output/coverage/
+          if-no-files-found: ignore
+
+      - name: SharePoint-pakket
+        uses: actions/upload-artifact@v4
+        with:
+          name: liber-spfx-sppkg
+          path: sharepoint/solution/liber-spfx.sppkg

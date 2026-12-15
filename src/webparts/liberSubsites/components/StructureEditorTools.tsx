@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
-import { createSubweb, renameCurrentWeb, WEB_TEMPLATES } from '../../../common/liberApi';
+import { createSubweb, renameCurrentWeb, toUrlSegment, WEB_TEMPLATES } from '../../../common/liberApi';
 import type { SubsitesMode } from './LiberSubsites';
 
 /**
@@ -99,7 +99,7 @@ const StructureEditorTools: React.FC<{ context: WebPartContext; mode: SubsitesMo
               </button>
               {createTitle.trim() && (
                 <span className="liber-source-badge">
-                  URL: {web.serverRelativeUrl.replace(/\/$/, '')}/{createTitle.replace(/[^A-Z0-9]/gi, '')}
+                  URL: {web.serverRelativeUrl.replace(/\/$/, '')}/{toUrlSegment(createTitle)}
                 </span>
               )}
             </div>

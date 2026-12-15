@@ -41,6 +41,27 @@ Gedrag t.o.v. het origineel:
 - Font Awesome en jQuery zijn vervangen door inline-SVG en React: geen externe scripts.
 - Module verwijderen vraagt naast de bevestiging ook om de modulenaam te typen.
 
+## Automatische tests (mock-Liber)
+
+```powershell
+npm test
+```
+
+Jest draait de unittests en componenttests tegen een **mock-Liber**: een nep-SharePoint (`src/test/mockLiber.ts`)
+die de REST-aanroepen beantwoordt uit een kleine boom met echte Liber-namen (`src/test/fixtures/liberMini.ts`).
+Schrijfacties (hernoemen, verwijderen, subsites aanmaken, volgen) gaan niet naar SharePoint: de mock legt ze vast,
+zodat de tests precies kunnen controleren wat er verstuurd zou worden. Er is geen tenant of inlog nodig.
+
+- Rollen: `mockContext(mock, pad, 'leerling' | 'docent' | 'beheerder')`.
+- Fouten nabootsen: `mock.fail(/Vakinhoud/, 500)`; vertraging: `mock.delayMs`.
+- Staan `../liber-data.json` en `../liber-paginas.json` naast de repo, dan draait `src/test/fullDump.test.ts`
+  ook alle 1306 modules van de echte dump door de mock. Zonder dump (zoals op GitHub) wordt die test overgeslagen.
+- `@microsoft/sp-http` en `@microsoft/sp-page-context` laden buiten SharePoint niet; `config/jest.config.json`
+  vervangt ze in tests door kleine stand-ins (`src/test/stubs`).
+
+`npm run build` draait dezelfde tests. GitHub Actions (`.github/workflows/build.yml`) doet dat bij elke push
+en zet het `.sppkg` als artefact klaar. Zie `TESTPLAN.md` voor de handmatige testlagen.
+
 ## Testomgeving: lokaal serveren, testen in de hosted workbench
 
 Eenmalig:

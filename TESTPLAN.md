@@ -32,7 +32,9 @@ Ook nog nooit getest:
 - Andere browsers en apparaten (iPad, Mac, telefoon) en de `ms-word:`-links daarop.
 - Het nog te schrijven PnP-plaatsingsscript.
 
-Er bestaan nog **geen geautomatiseerde tests**. `npm run build` start Jest wel (`heft test`), maar er zijn geen `*.test.ts`-bestanden.
+**Laag 1 en 2 zijn gebouwd** (15 december 2026): 80 tests in Jest, die draaien bij `npm test`, `npm run build` en in GitHub Actions.
+Daarbij is één echte fout gevonden en opgelost: een `#` of `%` in een bestandsnaam gaf een kapotte link (`encodeURI` codeert `#` niet).
+De test met de volledige dump vond verder geen verschillen in de 1306 modules.
 
 ---
 
@@ -50,7 +52,7 @@ Jest en `jest-environment-jsdom` zitten al in de SPFx-rig (`@rushstack/heft-jest
 | URL-segment van `createSubweb` | `common/liberApi.ts` | `"C1 Dynamica!" → C1Dynamica`; alleen leestekens → fout; accenten worden weggelaten (`Économie → conomie`, gedrag van het origineel – **beslissen of dat zo moet blijven**) |
 | `buildTree` | `liberSubsites/components/StudyGuideTree.tsx` | mappen vóór bestanden; geneste mappen; natuurlijke sortering; leeg |
 
-Aanpassing vooraf: `buildTree` en de URL-segmentfunctie exporteren, zodat ze los te testen zijn.
+Gedaan: `buildTree`, `toUrlSegment` en `mapLimited` zijn geëxporteerd en hebben eigen tests.
 
 Klaar als: alle gevallen groen zijn en `npm run build` faalt zodra er één rood wordt.
 
@@ -64,21 +66,23 @@ De lokale SPFx-workbench bestaat sinds SPFx 1.13 niet meer. Daarom is een mock-L
 
 ### 2.1 Bouwstenen
 
-1. **`test/fixtures/liber-mini.json`**: een kleine, met de hand gekozen uitsnede van `liber-data.json`. Bijvoorbeeld 2 vakken, 3 domeinen en 6 modules, met de lastige gevallen:
+Gebouwd zoals hieronder beschreven; de bestanden staan in `src/test/`.
+
+1. **`src/test/fixtures/liberMini.ts`**: een kleine, met de hand gekozen uitsnede van `liber-data.json`. Bijvoorbeeld 2 vakken, 3 domeinen en 6 modules, met de lastige gevallen:
    - Natuurkunde/Onderbouw/Licht (Documenten en links);
    - Biologie/…/DNARNAeneiwitsynthese (veel Paginas en insluitdocumenten);
    - een domein waarvan de module dezelfde naam heeft (`C1Dynamica/C1Dynamica`);
    - een lege module (`AVaardigheden/Testmodule1`);
    - een vak met Vakinhoud in geneste mappen;
    - "Zoeken" als subsite van de root.
-2. **`test/mockLiber.ts`**: een nep-`SPHttpClient` die op de URL reageert:
+2. **`src/test/mockLiber.ts`**: een nep-`SPHttpClient` die op de URL reageert:
    - `GET …/_api/web/webs` → subsites uit `kids`
    - `POST …/lists/getbytitle('X')/GetItems` → bestanden uit `libs`, gefilterd op `FolderServerRelativeUrl`; 404 als de bibliotheek ontbreekt
    - `GET …/views/getbytitle('Alle koppelingen')` → een `ViewQuery`
    - `GET …/social.following/my/followed(types=4)` → instelbare lijst gevolgde sites
    - `POST …/follow`, `…/stopfollowing`, `…/webinfos/add`, `_api/web` met MERGE/DELETE → schrijft naar een **logboek** in plaats van naar SharePoint, zodat de test kan controleren wát er zou zijn verstuurd
    - instelbare fouten: 404, 403, 429 (throttling), 500, trage antwoorden
-3. **`test/mockContext.ts`**: een nep-`WebPartContext` met `pageContext.web` en `pageContext.site` voor elk niveau. Daarnaast `permissions.hasPermission` die je per test aan- of uitzet: leerling, docent of beheerder.
+3. **`mockContext()` in `src/test/mockLiber.ts`**: een nep-`WebPartContext` met `pageContext.web` en `pageContext.site` voor elk niveau. Daarnaast `permissions.hasPermission` die je per test aan- of uitzet: leerling, docent of beheerder.
 4. **React Testing Library** (`@testing-library/react`) als extra dev-dependency, voor renderen en klikken.
 
 ### 2.2 Scenario's
@@ -109,9 +113,11 @@ De lokale SPFx-workbench bestaat sinds SPFx 1.13 niet meer. Daarom is een mock-L
 
 Wie de webonderdelen ook wil **zien** zonder SharePoint, kan een kleine lokale pagina maken. Die laadt de React-componenten met dezelfde mock-context en `Liber.module.scss`, bijvoorbeeld `npm run mock` met Vite op `localhost:5173`. Handig voor opmaak en voor screenshots per niveau. Het is geen vervanging van laag 3, want het pakket en de SharePoint-pagina zelf doen dan niet mee.
 
+Extra: **`src/test/fullDump.test.ts`** laadt de volledige dump in de mock. De test controleert drie dingen. Elke module toont precies de bestanden uit de dump, gesorteerd. Elk bestand geeft een geldige link. De subsites van elk vak en domein kloppen. De test duurt ongeveer 10 seconden en wordt overgeslagen als de dump er niet is.
+
 ### 2.4 Continue integratie
 
-Een GitHub Actions-workflow (`.github/workflows/build.yml`) die bij elke push `npm ci` en `npm run build` draait. Dan zijn lint, TypeScript, laag 1 en laag 2 altijd gecontroleerd en staat het `.sppkg` als artefact klaar om te downloaden.
+Gebouwd: GitHub Actions (`.github/workflows/build.yml`) draait bij elke push `npm ci` en `npm run build`. Daarmee zijn lint, TypeScript, laag 1 en laag 2 altijd gecontroleerd en staat het `.sppkg` als artefact klaar om te downloaden.
 
 ---
 

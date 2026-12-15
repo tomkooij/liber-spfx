@@ -4,13 +4,14 @@ import { getStudyGuides, naturalCompare, displayName, type IStudyGuideFile } fro
 import { getFileLinks } from '../../../common/fileLinks';
 import { LiberHeader } from '../../../common/LiberHeader';
 
-interface IFolderNode {
+export interface IFolderNode {
   name: string;
   folders: Map<string, IFolderNode>;
   files: IStudyGuideFile[];
 }
 
-function buildTree(files: IStudyGuideFile[]): IFolderNode {
+/** Bouwt uit de paden ("Leerjaar 1/x.docx") een mappenboom. */
+export function buildTree(files: IStudyGuideFile[]): IFolderNode {
   const root: IFolderNode = { name: '', folders: new Map(), files: [] };
   for (const file of files) {
     const parts = file.path.split('/');

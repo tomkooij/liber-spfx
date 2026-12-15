@@ -28,7 +28,8 @@ const OFFICE: Record<string, { kind: AppKind; scheme: string }> = {
  *  - overig (o.a. .aspx-lespagina's): alleen de gewone link
  */
 export function getFileLinks(file: ILiberFile, origin: string): IFileLinks {
-  const absolute = origin + encodeURI(file.fileRef);
+  // Per padsegment coderen: encodeURI laat '#' en '?' staan, waardoor "Extra #1.pdf" afbreekt.
+  const absolute = origin + file.fileRef.split('/').map(encodeURIComponent).join('/');
   const office = OFFICE[file.fileType];
   if (office) {
     return {

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
-import { getSubwebs, type ILiberWeb } from '../../../common/liberApi';
+import { getSubwebs, mapLimited, type ILiberWeb } from '../../../common/liberApi';
 import { ChevronIcon } from '../../../common/Icons';
 
 interface IDomainNode {
@@ -9,19 +9,6 @@ interface IDomainNode {
   error?: string;
 }
 
-/** Voert taken uit met maximaal `limit` tegelijk, om throttling (HTTP 429) te voorkomen. */
-async function mapLimited<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
 
 /**
  * "Sitemap" op de vakpagina: domeinen met hun modules.
