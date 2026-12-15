@@ -109,9 +109,9 @@ Gebouwd zoals hieronder beschreven; de bestanden staan in `src/test/`.
 - Volgresultaat 2 ("limiet bereikt") geeft een begrijpelijke melding.
 - "Vak toevoegen" alleen op de root én met `manageSubwebs`.
 
-### 2.3 Optioneel: een mock-workbench om naar te kijken
+### 2.3 De mock-Liber in de browser
 
-Wie de webonderdelen ook wil **zien** zonder SharePoint, kan een kleine lokale pagina maken. Die laadt de React-componenten met dezelfde mock-context en `Liber.module.scss`, bijvoorbeeld `npm run mock` met Vite op `localhost:5173`. Handig voor opmaak en voor screenshots per niveau. Het is geen vervanging van laag 3, want het pakket en de SharePoint-pagina zelf doen dan niet mee.
+Wie de webonderdelen ook wil **zien** zonder SharePoint: `npm run mock` opent op `http://127.0.0.1:8765/` een lokale pagina (`mock/`) met de echte webonderdelen tegen dezelfde mock-context, met de dump als die er is (zie README). Handig voor opmaak, voor de rollen en voor screenshots per niveau. Het is geen vervanging van laag 3, want het pakket, de masterpagina en de SharePoint-pagina zelf doen dan niet mee.
 
 Extra: **`src/test/fullDump.test.ts`** laadt de volledige dump in de mock. De test controleert drie dingen. Elke module toont precies de bestanden uit de dump, gesorteerd. Elk bestand geeft een geldige link. De subsites van elk vak en domein kloppen. De test duurt ongeveer 10 seconden en wordt overgeslagen als de dump er niet is.
 

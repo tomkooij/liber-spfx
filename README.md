@@ -63,6 +63,24 @@ zodat de tests precies kunnen controleren wat er verstuurd zou worden. Er is gee
 - `@microsoft/sp-http` en `@microsoft/sp-page-context` laden buiten SharePoint niet; `config/jest.config.json`
   vervangt ze in tests door kleine stand-ins (`src/test/stubs`).
 
+### De mock-Liber in de browser bekijken
+
+```powershell
+npm run mock
+```
+
+Bouwt het project (`heft build`) en opent op <http://127.0.0.1:8765/> een lokale pagina (`mock/`) met de echte
+webonderdelen tegen dezelfde mock-Liber. Bovenin kies je de rol (leerling, docent, beheerder) en ga je naar een
+vak, domein of module; per niveau staan de webonderdelen die daar horen, met hun naam erboven. Links naar Liber-sites
+openen de bijbehorende pagina in de mock; voor bestanden en externe links meldt de pagina alleen het adres.
+
+- Data: de echte dump (`../liber-data.json`, `../liber-paginas.json`) als die naast de repo staat, anders de
+  fixture `liberMini`. Altijd de fixture: `$env:MOCK_FIXTURE=1; npm run mock`. Andere poort: `$env:PORT=8766`.
+- Volgen, ontvolgen en Editor Tools passen alleen de mock in de browser aan; dat blijft bewaard bij herladen,
+  "Mock herstellen" zet alles terug. Er gaat niets naar SharePoint.
+- De pagina laadt de gecompileerde code uit `lib/` met de stylesheet van de webonderdelen, maar zonder de
+  Liber-masterpagina. Voor de echte opmaak en het pakket zelf: de hosted workbench hieronder.
+
 `npm run build` draait dezelfde tests. GitHub Actions (`.github/workflows/build.yml`) doet dat bij elke push
 en zet het `.sppkg` als artefact klaar. Zie `TESTPLAN.md` voor de handmatige testlagen.
 
