@@ -271,7 +271,8 @@ export const WEB_TEMPLATES = {
   Module: '{1DCEB0EE-6C7B-456C-867F-0DB968EB45A1}#Module template incl links'
 } as const;
 
-const LIBER_MASTER = '/sites/liber/_catalogs/masterpage/SPEYK.master';
+// Bestandsnaam van de bestaande masterpagina van Liber; nodig om nieuwe subsites dezelfde opmaak te geven.
+export const LIBER_MASTER = '/sites/liber/_catalogs/masterpage/SPEYK.master';
 
 /**
  * Maakt een subsite onder de huidige web, zoals CreateWebsite() in SiteStructure.js:

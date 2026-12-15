@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import LiberSubsites from './LiberSubsites';
 import { MockLiber, mockContext, type MockRole } from '../../../test/mockLiber';
 import { LIBER_MINI, PATHS } from '../../../test/fixtures/liberMini';
+import { LIBER_MASTER } from '../../../common/liberApi';
 import { linkTexts, settle, stubDialogs } from '../../../test/render';
 
 const NATUURKUNDE_DOMEINEN = [
@@ -157,8 +158,8 @@ describe('Liber – Domeinen / Modules: vakpagina', () => {
       url: 'https://coornhert.sharepoint.com/sites/liber/Natuurkunde/G1Kernfysica/_api/web',
       httpMethod: 'MERGE',
       body: {
-        MasterUrl: '/sites/liber/_catalogs/masterpage/SPEYK.master',
-        CustomMasterUrl: '/sites/liber/_catalogs/masterpage/SPEYK.master'
+        MasterUrl: LIBER_MASTER,
+        CustomMasterUrl: LIBER_MASTER
       }
     });
   });
