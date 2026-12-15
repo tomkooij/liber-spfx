@@ -71,8 +71,14 @@ function writeCache(key: string, value: unknown): void {
   }
 }
 
-/** Gooit bewaarde lijsten weg; zonder naam alles van Liber, met naam alleen die (voor alle gebruikers). */
+/**
+ * Gooit bewaarde lijsten weg; zonder naam alles van Liber, met naam alleen die (voor alle gebruikers).
+ * Ook lopende verzoeken vallen weg, zodat een nieuwe aanvraag na een wijziging niet aansluit bij een oud verzoek.
+ */
 export function clearLiberCache(name?: string): void {
+  for (const key of Array.from(inFlight.keys())) {
+    if (name === undefined || key.endsWith(`|${name}`)) inFlight.delete(key);
+  }
   try {
     const storage = window.localStorage;
     for (let i = storage.length - 1; i >= 0; i--) {
@@ -88,7 +94,9 @@ export function clearLiberCache(name?: string): void {
 export function shared<T>(key: string, load: () => Promise<T>): Promise<T> {
   const running = inFlight.get(key) as Promise<T> | undefined;
   if (running) return running;
-  const promise = load().finally(() => inFlight.delete(key));
+  const promise = load().finally(() => {
+    if (inFlight.get(key) === promise) inFlight.delete(key);
+  });
   inFlight.set(key, promise);
   return promise;
 }

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import LiberAllCourses from '../webparts/liberAllCourses/components/LiberAllCourses';
 import LiberFollowed from '../webparts/liberFollowed/components/LiberFollowed';
@@ -39,20 +39,23 @@ describe('Gedeelde aanroepen en cache', () => {
 
   test('tweede bezoek: de lijst staat er meteen, nog voor SharePoint antwoordt', async () => {
     const first = new MockLiber(LIBER_MINI);
-    render(<LiberAllCourses context={mockContext(first, PATHS.root)} title="Alle vakken" exclude={['Zoeken']} />).unmount();
+    const firstVisit = render(<LiberAllCourses context={mockContext(first, PATHS.root)} title="Alle vakken" exclude={['Zoeken']} />);
     await settle();
+    firstVisit.unmount();
 
     const second = new MockLiber(LIBER_MINI);
     second.delayMs = 50;
     const { container } = render(<LiberAllCourses context={mockContext(second, PATHS.root)} title="Alle vakken" exclude={['Zoeken']} />);
     // Nog geen antwoord van de mock, toch al de vakken
     expect(linkTexts(container.querySelector('#weblistContainer'))).toEqual(['Aardrijkskunde', 'Biologie OB', 'Natuurkunde']);
+    await act(() => new Promise(resolve => setTimeout(resolve, 80))); // het vertraagde verzoek afmaken
   });
 
   test('verandert er iets in SharePoint, dan wordt de bewaarde lijst bijgewerkt', async () => {
     const first = new MockLiber(LIBER_MINI);
-    render(<LiberAllCourses context={mockContext(first, PATHS.root)} title="Alle vakken" exclude={['Zoeken']} />).unmount();
+    const firstVisit = render(<LiberAllCourses context={mockContext(first, PATHS.root)} title="Alle vakken" exclude={['Zoeken']} />);
     await settle();
+    firstVisit.unmount();
 
     const second = new MockLiber(LIBER_MINI);
     second.root.kids!.push({ t: 'Duits', u: '~/Duits' });
@@ -64,8 +67,9 @@ describe('Gedeelde aanroepen en cache', () => {
   test('verversen mislukt terwijl er een bewaarde lijst is: die blijft staan, geen foutmelding', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const first = new MockLiber(LIBER_MINI);
-    render(<LiberModuleFiles context={mockContext(first, PATHS.licht)} category="Compendium" includePages={true} showSource={false} />).unmount();
+    const firstVisit = render(<LiberModuleFiles context={mockContext(first, PATHS.licht)} category="Compendium" includePages={true} showSource={false} />);
     await settle();
+    firstVisit.unmount();
 
     const second = new MockLiber(LIBER_MINI);
     second.fail(/GetItems/, 503);
@@ -114,6 +118,16 @@ describe('Gedeelde aanroepen en cache', () => {
     const [a, b] = await Promise.all([shared('k', load), shared('k', load)]);
     expect([a, b, calls]).toEqual([1, 1, 1]);
     expect(await shared('k', load)).toBe(2);
+  });
+
+  test('na wissen sluit een nieuwe aanvraag niet aan bij een oud, nog lopend verzoek', async () => {
+    let release: (v: string) => void = () => undefined;
+    const old = shared('liber:v1:|followed', () => new Promise<string>(resolve => (release = resolve)));
+    clearLiberCache('followed');
+    const fresh = shared('liber:v1:|followed', async () => 'na volgen');
+    release('van voor volgen');
+    expect(await old).toBe('van voor volgen');
+    expect(await fresh).toBe('na volgen');
   });
 
   test('kapotte of verlopen cache wordt genegeerd', async () => {
