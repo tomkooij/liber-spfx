@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "d3c1e7a4-5b2f-4f0e-9a61-7c8e2b4d9f13",
+  "alias": "LiberSubsitesWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+  "supportsThemeVariants": false,
+
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Liber" },
+      "title": { "default": "Liber – Domeinen / Modules" },
+      "description": { "default": "Subsites van dit vak of domein, met studiewijzers en sitemap op de vakpagina" },
+      "officeFabricIconFontName": "SiteMap",
+      "properties": { "mode": "auto", "showStudyGuides": true, "showSiteMap": true }
+    }
+  ]
+}

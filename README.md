@@ -1,0 +1,91 @@
+# liber-spfx – SPFx-vervanging voor de Liber-scripts
+
+SPFx 1.24.2 (Heft, React 18, Node 22/24). Vervangt de CEWP-scripts op de **module-, domein- en vakpagina's**
+(`.../SitePages/Introductiepagina.aspx`), die niet meer werken sinds custom script geblokkeerd is.
+De rootpagina (Mijn modules, Mijn vakken, Alle vakken) volgt nog. Zie `../Liber-structuur-en-scripts.md` voor de achtergrond.
+
+## Webonderdelen (groep "Liber")
+
+| Webonderdeel | Vervangt | Data (REST, relatief aan de huidige subsite) |
+|---|---|---|
+| Liber – Compendium / Opdrachten / Toetsen (`LiberModuleFiles`, eigenschap `category`) | `loadFilesCompendium.js`, `loadFilesOpdrachten.js`, `loadFilesToetsen.js` | `Documenten/{X}` en `Paginas/{X}`, recursief (CAML `RecursiveAll` + `FolderServerRelativeUrl`) |
+| Liber – Links (`LiberLinks`) | `HandigeLinks.js` | `Handige links`, CAML uit weergave "Alle koppelingen" |
+| Liber – Editor Tools (`LiberEditorTools`) | `EditorTools.js` | rechtencheck `editListItems`; hernoemen/verwijderen via `_api/web` |
+| Liber – Domeinen / Modules (`LiberSubsites`, eigenschap `mode`) | `SiteStructure.js` (vak- en domeinpagina) | `_api/web/webs`; op een vak ook `Vakinhoud` (studiewijzers) en de sitemap |
+
+`LiberSubsites` kiest zelf de modus: op een vak (`/sites/liber/{Vak}`) "Domeinen", met studiewijzers en sitemap;
+op een domein "Modules". Voor gebruikers met `manageSubwebs` toont het Editor Tools:
+op een vak "Domein toevoegen" en een link naar Vakinhoud, op een domein "Domein hernoemen" en "Module toevoegen".
+Nieuwe subsites krijgen het Liber-sjabloon (§2.1 van de beschrijving), taal 1043, de rechten van de bovenliggende site en daarna de Liber-masterpagina.
+
+Verschillen met `SiteStructure.js`:
+- Studiewijzers: geen limiet van 100 meer. Mappen staan dicht en klappen open bij een klik, net als vroeger.
+- Sitemap: wordt pas opgehaald bij het openklappen, twee niveaus diep (domein → module), maximaal 4 verzoeken tegelijk.
+  Het origineel crawlde bij elke paginaweergave recursief alle subsites.
+- Bij meer dan 10 subsites twee kolommen (vanaf 600px breed).
+
+Gedrag t.o.v. het origineel:
+- Zelfde id's/klassen (`Results-Compendium-Header`, `Results-Toetsen-List-Item`, `#HorizontalTiles .tile`, `EditorBlock-…`),
+  dus op een klassieke pagina werkt de Liber-stylesheet mee. De stijl zit ook in de bundle (`src/common/Liber.module.scss`), want de workbench laadt de Liber-stylesheet niet.
+- Sorteren: natuurlijk op bestandsnaam ("C2" vóór "C10"). Het oude sorteren op `Title`/`Volgorde` werkte niet.
+- Office-bestanden: ↗ opent in de browser (`?web=1`), het W/X/P-icoon opent de desktop-app (`ms-word:ofe|u|…`). Pdf opent in een nieuw tabblad.
+- Paginas-items die pdf/Office zijn krijgen ook het app-icoon.
+- Font Awesome en jQuery zijn vervangen door inline-SVG en React: geen externe scripts.
+- Module verwijderen vraagt naast de bevestiging ook om de modulenaam te typen.
+
+## Testomgeving: lokaal serveren, testen in de hosted workbench
+
+Eenmalig:
+
+```powershell
+npm install
+npx heft trust-dev-cert
+```
+
+Starten (blijft draaien; bij elke wijziging wordt opnieuw gebouwd):
+
+```powershell
+npm run start
+```
+
+Open daarna in de browser waarin je bij coornhert.sharepoint.com bent ingelogd:
+
+```
+https://coornhert.sharepoint.com/sites/liber/Natuurkunde/Onderbouw/Licht/_layouts/15/workbench.aspx
+```
+
+Het pad vóór `/_layouts` bepaalt welke module getest wordt (de webonderdelen lezen `pageContext.web`).
+Wissel van module door alleen dat pad aan te passen, bv.:
+
+| Test | Workbench-URL (pad vóór `/_layouts/15/workbench.aspx`) |
+|---|---|
+| Documenten + links (Natuurkunde) | `/sites/liber/Natuurkunde/Onderbouw/Licht` |
+| Domein = module | `/sites/liber/Natuurkunde/C1Dynamica/C1Dynamica` |
+| Veel Paginas + insluitdocumenten | `/sites/liber/Biologie/Geneticaenerfelijkheid/DNARNAeneiwitsynthese` |
+| Lege/spookmodule | `/sites/liber/Natuurkunde/AVaardigheden/Testmodule1` |
+| Vakpagina met studiewijzers (`LiberSubsites`) | `/sites/liber/Natuurkunde` |
+| Domein met 12 modules (`LiberSubsites`) | `/sites/liber/Natuurkunde/Onderbouw` |
+
+In de workbench: **+** → groep **Liber** → voeg in deze volgorde toe:
+Editor Tools, Compendium, Opdrachten, Toetsen, Links. Zo krijg je de indeling van de oude modulepagina.
+Met het potloodje kun je per webonderdeel "Bron tonen" aanzetten om te zien of een item uit Documenten of Paginas komt.
+
+Vergelijk met de verwachte inhoud in `../liber-data.json` / `../liber-paginas.json` (sleutel `~/Natuurkunde/Onderbouw/Licht`).
+
+Op een vak of domein voeg je alleen **Liber – Domeinen / Modules** toe.
+
+Let op: Editor Tools werkt in de workbench **echt** (module hernoemen/verwijderen, domein hernoemen, domein/module toevoegen). Test dat alleen op een testmodule of -domein.
+
+### Als de workbench niet laadt
+- "Kan geen verbinding maken met localhost": draait `npm run start` nog? Open `https://localhost:4321/temp/build/manifests.js` één keer en accepteer het certificaat.
+- Workbench geblokkeerd op deze site: maak in de module een moderne pagina (Sitepagina's → Nieuw → Sitepagina) en open die met
+  `?debugManifestsFile=https://localhost:4321/temp/build/manifests.js&loadSPFX=true&noredir=true`. Kies "Foutopsporingsscripts laden"; dan staan de Liber-webonderdelen in de werkset.
+
+## Productie
+
+```powershell
+npm run build
+```
+
+Dat geeft `sharepoint/solution/liber-spfx.sppkg`. Die moet een SharePoint-beheerder in de tenant- of sitecollectie-app-catalogus zetten.
+Daarna kunnen de webonderdelen op de klassieke `Introductiepagina.aspx` worden geplaatst in plaats van de CEWP's (zie §7.2 van de beschrijving).

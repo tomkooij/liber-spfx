@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "c910b06c-9cbc-4e84-a862-c4c39bd451fa",
+  "alias": "LiberEditorToolsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+  "supportsThemeVariants": false,
+
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Liber" },
+      "title": { "default": "Liber – Editor Tools" },
+      "description": { "default": "Module hernoemen/verwijderen en beheerlinks (alleen voor bewerkers)" },
+      "officeFabricIconFontName": "Settings",
+      "properties": {}
+    }
+  ]
+}

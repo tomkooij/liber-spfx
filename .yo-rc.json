@@ -1,0 +1,22 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "liber-spfx",
+    "environment": "spo",
+    "packageManager": "npm",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "webpart",
+    "template": "react",
+    "componentName": "LiberModuleFiles",
+    "componentDescription": "Compendium, Opdrachten en Toetsen van een Liber-module",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "24.12.0",
+    "sdksVersions": {},
+    "version": "1.24.2",
+    "libraryName": "liber-spfx",
+    "libraryId": "807a5ae6-9202-498c-8fda-9f5767f22427",
+    "solutionShortDescription": "liber-spfx description"
+  }
+}

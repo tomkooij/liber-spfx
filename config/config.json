@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "liber-module-files-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/liberModuleFiles/LiberModuleFilesWebPart.js",
+          "manifest": "./src/webparts/liberModuleFiles/LiberModuleFilesWebPart.manifest.json"
+        }
+      ]
+    },
+    "liber-links-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/liberLinks/LiberLinksWebPart.js",
+          "manifest": "./src/webparts/liberLinks/LiberLinksWebPart.manifest.json"
+        }
+      ]
+    },
+    "liber-editor-tools-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/liberEditorTools/LiberEditorToolsWebPart.js",
+          "manifest": "./src/webparts/liberEditorTools/LiberEditorToolsWebPart.manifest.json"
+        }
+      ]
+    },
+    "liber-subsites-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/liberSubsites/LiberSubsitesWebPart.js",
+          "manifest": "./src/webparts/liberSubsites/LiberSubsitesWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {}
+}

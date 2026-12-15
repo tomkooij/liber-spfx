@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "liber-spfx-client-side-solution",
+    "id": "807a5ae6-9202-498c-8fda-9f5767f22427",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Liber (Coornhert Gymnasium): SPFx-vervanging van de geblokkeerde CEWP-scripts"
+      },
+      "longDescription": {
+        "default": "Liber (Coornhert Gymnasium): SPFx-vervanging van de geblokkeerde CEWP-scripts"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "liber-spfx Feature",
+        "description": "The feature that activates elements of the liber-spfx solution.",
+        "id": "fcd3244c-3508-434f-852d-4a1b5579efb0",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/liber-spfx.sppkg"
+  }
+}

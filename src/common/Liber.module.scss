@@ -1,0 +1,268 @@
+// Liber-stijl, overgenomen uit de Liber-stylesheet en Tiles.css.
+// Bewust globale id's/klassen (Results-Compendium-Header enz.) zodat de webonderdelen er
+// op een klassieke Liber-pagina hetzelfde uitzien als de oude CEWP's (de Liber-stylesheet werkt dan mee).
+// Alles staat binnen .liber, zodat het niets buiten het webonderdeel raakt
+// (de workbench en moderne pagina's laden de Liber-stylesheet niet).
+
+.liber {
+  font-family: "Segoe UI", "Segoe", Tahoma, Helvetica, Arial, sans-serif;
+  color: #000;
+
+  :global {
+    .liber-icon {
+      vertical-align: -3px;
+    }
+
+    // De blauwe/gekleurde titelbalken
+    .ms-webpart-chrome-title {
+      background-color: #015ca7;
+      margin-right: 0 !important;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 0.5em;
+      position: relative;
+    }
+
+    .ms-webpart-titleText,
+    .ms-webpart-titleText.ms-webpart-titleText {
+      color: #fff !important;
+      margin: 0 0 0 10px;
+      padding: 3px 0 5px;
+      font-family: "Segoe UI Semilight", "Segoe UI", "Segoe", Tahoma, Helvetica, Arial, sans-serif;
+      font-size: 1.46em; // ~19px, zoals SharePoint 2013
+      font-weight: normal;
+      line-height: 1.4;
+    }
+
+    #Results-Compendium-Header { background-color: #ca006c; }
+    #Results-Opdrachten-Header { background-color: #005dab; }
+    #Results-Toetsen-Header    { background-color: #b4d200; }
+    #Results-Links-Header      { background-color: #669999; }
+    #EditorBlock-Header        { background-color: teal; }
+
+    #Results-Compendium-List,
+    #Results-Opdrachten-List,
+    #Results-Toetsen-List,
+    #EditorBlock-List {
+      padding-left: 0 !important;
+      margin: 0 0 20px;
+      list-style: none;
+    }
+
+    .Results-Compendium-List-Item,
+    .Results-Opdrachten-List-Item,
+    .Results-Toetsen-List-Item,
+    .EditorBlock-List-Item {
+      color: #000 !important;
+      display: block;
+      padding: 5px 0 5px 5px;
+      font-weight: normal;
+      text-decoration: none;
+      border-bottom: solid 1px #dfdfdf !important;
+      font-size: 16px;
+
+      a,
+      a:hover,
+      a:focus,
+      a:active,
+      a:visited {
+        text-decoration: none;
+        color: #000;
+        padding: 5px;
+      }
+    }
+
+    .liber-empty {
+      font-style: italic;
+    }
+
+    .liber-error {
+      color: #a4262c;
+      font-size: 14px;
+    }
+
+    .liber-source-badge {
+      font-size: 11px;
+      color: #666;
+      margin-left: 6px;
+    }
+
+    // Editor Tools
+    #EditorBlock-Header > button {
+      all: unset;
+      display: block;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    #EditorBlock-Header .liber-chevron {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      color: #fff;
+    }
+
+    .EditorBlock-List-Item {
+      a,
+      button.liber-linkbutton {
+        all: unset;
+        cursor: pointer;
+        display: flex;
+        width: 100%;
+        font-weight: 100;
+        font-size: 16px;
+        color: #000;
+      }
+
+      input[type="text"] {
+        width: 200px;
+        margin: 4px 8px 4px 0;
+      }
+    }
+
+    #CreateWebForm {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    // Vak- en domeinpagina (SiteStructure.js)
+    #StudyGuide-Header {
+      background-color: orange !important;
+    }
+
+    #weblistContainer,
+    #StudyGuideListContainer,
+    #siteMapHierarchy {
+      padding-left: 0 !important;
+      margin: 0 0 20px;
+      list-style: none;
+    }
+
+    #StudyGuideListSubContainer,
+    .liber-sitemap-sub {
+      padding-left: 10px !important;
+      list-style: none;
+    }
+
+    .liber-sitemap-sub {
+      padding-left: 20px !important;
+    }
+
+    #webcontainer ul li,
+    #StudyGuideContainer ul li,
+    #siteMapHierarchy li {
+      padding: 0 !important;
+      background: none !important;
+      position: relative;
+      border-bottom: solid 1px #dfdfdf;
+      list-style: none;
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+    }
+
+    .liber-sitemap-sub li:last-child {
+      border-bottom: none !important;
+    }
+
+    #webcontainer ul li a,
+    #StudyGuideContainer ul li a,
+    #StudyGuideContainer ul li span,
+    #siteMapHierarchy li a {
+      display: block;
+      padding: 5px;
+      color: #000;
+      position: relative;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 100;
+      text-decoration: none;
+    }
+
+    #webcontainer ul li a:hover,
+    #StudyGuideContainer ul li a:hover,
+    #StudyGuideContainer ul li span:hover,
+    #siteMapHierarchy li a:hover {
+      background-color: #fbfbfb;
+      font-weight: bold;
+    }
+
+    #StudyGuideContainer {
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 600px) {
+      #weblistContainer.liber-columns,
+      #siteMapHierarchy {
+        columns: 2;
+      }
+    }
+
+    .liber-header-button {
+      all: unset;
+      display: block;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    #siteMap-Header .liber-chevron {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      color: #fff;
+    }
+
+    .liber-form {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    // Handige links (Tiles.css)
+    #HorizontalTiles {
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .tile {
+      height: 30px;
+      background-color: #fff;
+      width: 400px;
+      max-width: calc(100% - 14px);
+      font-size: 13px;
+      float: left;
+      margin: 5px;
+      border-radius: 5px;
+      border: 2px #669999 solid;
+
+      a {
+        text-decoration: none;
+      }
+    }
+
+    .tile-content {
+      height: 30px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .detailBox {
+      color: #000;
+      padding: 5px 5px 5px 10px;
+      left: 0;
+      top: 0;
+      position: absolute;
+      height: 30px;
+      width: 100%;
+      box-sizing: border-box;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}

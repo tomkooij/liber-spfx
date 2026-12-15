@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "6b8810a1-c068-468c-a0d9-cc65f2bcc209",
+  "alias": "LiberLinksWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+  "supportsThemeVariants": false,
+
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Liber" },
+      "title": { "default": "Liber – Links" },
+      "description": { "default": "Handige links van deze module (weergave Alle koppelingen)" },
+      "officeFabricIconFontName": "Link",
+      "properties": {}
+    }
+  ]
+}
