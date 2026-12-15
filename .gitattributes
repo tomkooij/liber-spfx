@@ -1,0 +1,9 @@
+# Tekstbestanden met LF in de repo; git zet ze per platform goed in de werkmap.
+* text=auto
+
+# Binair: nooit regeleinden aanpassen
+*.sppkg binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

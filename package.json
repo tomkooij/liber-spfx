@@ -9,6 +9,7 @@
     "build": "heft test --clean --production && heft package-solution --production",
     "clean": "heft clean",
     "eject-webpack": "heft eject-webpack",
+    "lint": "eslint src --max-warnings 0",
     "mock": "heft build && node mock/serve.js",
     "start": "heft start --clean",
     "test": "heft test --clean"
@@ -41,6 +42,7 @@
     "@types/webpack-env": "~1.15.2",
     "css-loader": "~7.1.2",
     "eslint": "9.37.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react-hooks": "5.2.0",
     "typescript": "~5.8.0"
   },

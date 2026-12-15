@@ -10,9 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -20,18 +20,34 @@ jobs:
       - name: Afhankelijkheden installeren
         run: npm ci
 
+      # Alleen wat in de browser terechtkomt; de bouwtools van SPFx zelf hebben bekende meldingen die we niet kunnen oplossen.
+      - name: Beveiligingscontrole (npm audit)
+        run: npm audit --omit=dev --audit-level=high
+
       # Lint, TypeScript, unittests en componenttests tegen de mock-Liber, daarna het .sppkg-pakket.
       # De test met de volledige Liber-dump wordt hier overgeslagen: die dump staat niet in de repo.
       - name: Bouwen en testen
         run: npm run build
 
+      # ESLint zonder enige waarschuwing (na de build: die maakt de typen van de .scss-bestanden; in de build zelf zijn waarschuwingen niet fataal)
+      - name: Lint
+        run: npm run lint
+
       - name: Plaatsingsscripts testen (offline)
         shell: pwsh
         run: ./scripts/test/Test-LiberPlacement.ps1
 
+      - name: PowerShell-linter (PSScriptAnalyzer)
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Scope CurrentUser -Force }
+          $results = Invoke-ScriptAnalyzer -Path scripts -Recurse -Settings scripts/PSScriptAnalyzerSettings.psd1
+          $results | Format-Table Severity, RuleName, ScriptName, Line, Message -AutoSize -Wrap
+          if ($results) { throw "PSScriptAnalyzer: $(@($results).Count) melding(en)" }
+
       - name: Testresultaten
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: testresultaten
           path: |
@@ -40,7 +56,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: SharePoint-pakket
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: liber-spfx-sppkg
           path: sharepoint/solution/liber-spfx.sppkg

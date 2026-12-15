@@ -1,5 +1,11 @@
 {
   "extends": "./node_modules/@microsoft/spfx-web-build-rig/profiles/default/tsconfig-base.json",
+  // Strenger dan de SPFx-basis (die al "strict" aanzet): ongebruikte code en vergeten returns zijn een fout.
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true
+  },
   "watchOptions": {
     // Prevent the TypeScript watch program from re-triggering incremental builds
     // when the copilot-agent task regenerates its outputs (temp/copilot staging

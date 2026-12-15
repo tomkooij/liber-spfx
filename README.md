@@ -84,6 +84,39 @@ openen de bijbehorende pagina in de mock; voor bestanden en externe links meldt 
 `npm run build` draait dezelfde tests. GitHub Actions (`.github/workflows/build.yml`) doet dat bij elke push
 en zet het `.sppkg` als artefact klaar. Zie `TESTPLAN.md` voor de handmatige testlagen.
 
+## Codestandaarden en linters
+
+| Wat | Hoe | Waarom |
+|---|---|---|
+| ESLint, SPFx-profiel | `@microsoft/eslint-config-spfx` (react), in [eslint.config.js](eslint.config.js) | de standaard van Microsoft voor SPFx (Rushstack-regels, o.a. geen zwevende promises) |
+| React-hooks | `react-hooks/rules-of-hooks` (fout), `react-hooks/exhaustive-deps` (waarschuwing) | het SPFx-profiel laadt de plug-in wel, maar zet geen regel aan |
+| Toegankelijkheid | `eslint-plugin-jsx-a11y`, aanbevolen profiel | alt-teksten, labels, toetsenbord en ARIA (WCAG) |
+| TypeScript | `strict` (SPFx-basis) plus `noUnusedLocals`, `noImplicitReturns`, `noFallthroughCasesInSwitch` in [tsconfig.json](tsconfig.json) | dode code en vergeten returns zijn een fout |
+| PowerShell | PSScriptAnalyzer met [scripts/PSScriptAnalyzerSettings.psd1](scripts/PSScriptAnalyzerSettings.psd1) | de standaardlinter van Microsoft voor PowerShell; uitgezette regels staan met reden in het bestand |
+| Opmaak | [.editorconfig](.editorconfig), [.gitattributes](.gitattributes) | zelfde inspringing, UTF-8 en regeleinden in elke editor |
+| Afhankelijkheden | `npm audit --omit=dev --audit-level=high` | alleen wat in de browser terechtkomt; de bouwtools van SPFx hebben meldingen die we niet zelf kunnen oplossen |
+
+```powershell
+npm run lint
+```
+
+```powershell
+Invoke-ScriptAnalyzer -Path scripts -Recurse -Settings scripts/PSScriptAnalyzerSettings.psd1
+```
+
+In de build zelf zijn lintwaarschuwingen niet fataal; `npm run lint` (`--max-warnings 0`) en GitHub Actions laten
+elke waarschuwing falen. Daar draaien ook PSScriptAnalyzer en `npm audit`.
+
+Controle tegen het officiële SPFx-sjabloon (CLI for Microsoft 365):
+
+```powershell
+npx -y -p @pnp/cli-microsoft365@12.1.0 m365 spfx project doctor --output text
+```
+
+Op 15 december 2026 gaf dit één melding: `npm i -SE @fluentui/react@^8.106.4` (plus `npm dedupe`). Die negeren we
+bewust: het React-sjabloon van SPFx 1.24 zet Fluent UI standaard in `package.json`, maar deze code gebruikt het nergens
+(eigen React en SVG-iconen, geen externe UI-bibliotheek). De doctor staat daarom niet in CI.
+
 ## Testomgeving: lokaal serveren, testen in de hosted workbench
 
 Eenmalig:

@@ -1,4 +1,4 @@
-# Pure functions for the placement scripts. They do not talk to SharePoint,
+﻿# Pure functions for the placement scripts. They do not talk to SharePoint,
 # so they can be tested offline (scripts/test/Test-LiberPlacement.ps1).
 
 Set-StrictMode -Version Latest
@@ -31,7 +31,8 @@ function Get-ContentLinkScript {
     }
     if (-not $m.Success -or -not $m.Groups[1].Value) { return $null }
     $link = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value)
-    try { $link = [uri]::UnescapeDataString($link) } catch { }
+    # Ongeldige %-codes: de link blijft dan zoals hij is
+    try { $link = [uri]::UnescapeDataString($link) } catch { Write-Verbose "Could not unescape $link" }
     $link = ($link -split '[?#]')[0]
     $leaf = ($link -split '/')[-1]
     if (-not $leaf) { return $null }

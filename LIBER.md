@@ -422,11 +422,11 @@ Zo controleer je of deze code doet wat hij moet doen.
    npm install
    npm test
    ```
-   - Er zijn 80 Jest-tests. Ze draaien tegen een **mock-Liber**: een nep-SharePoint ([src/test/mockLiber.ts](src/test/mockLiber.ts)) met echte Liber-namen ([liberMini.ts](src/test/fixtures/liberMini.ts)).
+   - Er zijn 89 Jest-tests. Ze draaien tegen een **mock-Liber**: een nep-SharePoint ([src/test/mockLiber.ts](src/test/mockLiber.ts)) met echte Liber-namen ([liberMini.ts](src/test/fixtures/liberMini.ts)).
    - De mock legt schrijfacties vast in plaats van ze uit te voeren. Zo controleren de tests precies wat er naar SharePoint zou gaan, per rol: leerling, docent, beheerder.
    - Staan de exports `liber-data.json` en `liber-paginas.json` naast de repo, dan gaan ook alle 1306 echte modules door de mock.
-   - De logica van het plaatsingsscript test je met `pwsh -File scripts/test/Test-LiberPlacement.ps1` (87 controles).
-   - GitHub Actions draait alles bij elke push ([build.yml](.github/workflows/build.yml)).
+   - De logica van het plaatsingsscript test je met `pwsh -File scripts/test/Test-LiberPlacement.ps1` (94 controles).
+   - GitHub Actions draait alles bij elke push ([build.yml](.github/workflows/build.yml)), met ESLint (ook toegankelijkheid en React-hooks) en PSScriptAnalyzer zonder waarschuwingen. Zie [README.md](README.md), "Codestandaarden en linters".
 4. **Bekijk het met echte data** in de hosted workbench (alleen lezen, zolang je geen Editor Tools gebruikt). Zie [README.md](README.md), "Testomgeving". Elk pad vóór `/_layouts/15/workbench.aspx` laat het webonderdeel op die subsite zien.
 5. **Let bij de review vooral op:**
    - de schrijfacties en hun bevestigingsvragen;
