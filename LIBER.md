@@ -268,7 +268,7 @@ De kleuren hangen aan vaste id's en klassen, zoals `#Results-Compendium-Header` 
 
 ## 6. Waarom het nu stuk is
 
-Microsoft blokkeert sinds 2024 standaard **custom script** op SharePoint-sites (NoScript). Op Liber staat dat aan. De sitebeheerder kan het tijdelijk uitzetten, maar het gaat na maximaal 24 uur vanzelf weer aan. Dat is dus geen oplossing.
+Microsoft blokkeert sinds 2024 standaard **custom script** op SharePoint-sites (NoScript). Op Liber staat dat aan. Tot vrijdag 11 december 2026 kon de beheerder het steeds tijdelijk (24 uur) uitzetten, zodat Liber bleef werken. Sinds die dag werkt ook dat niet meer, en het komt naar verwachting niet terug.
 
 | Onderdeel | Gevolg van de blokkade |
 |---|---|
