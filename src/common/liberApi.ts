@@ -37,6 +37,95 @@ const VERBOSE = {
   'odata-version': ''
 };
 
+// ---------- cache ----------
+
+/** Lopende verzoeken per sleutel: gelijktijdige aanvragen (bv. drie webonderdelen op de root) delen er één. */
+const inFlight = new Map<string, Promise<unknown>>();
+
+const CACHE_PREFIX = 'liber:v1:';
+/** Ouder dan dit wordt niet meer getoond, ook niet even. */
+const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function cacheKey(context: WebPartContext, name: string): string {
+  // Per gebruiker: op een gedeelde computer ziet de volgende gebruiker niet de lijsten van de vorige.
+  const user = context.pageContext.user?.loginName ?? '';
+  return `${CACHE_PREFIX}${user.toLowerCase()}|${name}`;
+}
+
+function readCache<T>(key: string): T | undefined {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return undefined;
+    const entry = JSON.parse(raw) as { t: number; v: T };
+    return Date.now() - entry.t < CACHE_MAX_AGE_MS ? entry.v : undefined;
+  } catch {
+    return undefined; // geen opslag beschikbaar of kapotte waarde
+  }
+}
+
+function writeCache(key: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: value }));
+  } catch {
+    /* opslag vol of uitgezet: dan alleen geen cache */
+  }
+}
+
+/** Gooit bewaarde lijsten weg; zonder naam alles van Liber, met naam alleen die (voor alle gebruikers). */
+export function clearLiberCache(name?: string): void {
+  try {
+    const storage = window.localStorage;
+    for (let i = storage.length - 1; i >= 0; i--) {
+      const key = storage.key(i);
+      if (key?.startsWith(CACHE_PREFIX) && (name === undefined || key.endsWith(`|${name}`))) storage.removeItem(key);
+    }
+  } catch {
+    /* geen opslag */
+  }
+}
+
+/** Deelt één lopend verzoek tussen gelijktijdige aanvragers met dezelfde sleutel. */
+export function shared<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const running = inFlight.get(key) as Promise<T> | undefined;
+  if (running) return running;
+  const promise = load().finally(() => inFlight.delete(key));
+  inFlight.set(key, promise);
+  return promise;
+}
+
+/**
+ * Toont eerst de bewaarde versie (als die er is) en daarna de verse uit SharePoint, maar alleen als die verschilt.
+ * Liber verandert weinig, dus een lijst staat bij een volgend bezoek meteen op het scherm.
+ * Mislukt het verse ophalen terwijl er al iets getoond is, dan blijft dat staan (met een waarschuwing in de console);
+ * anders gaat de fout door naar de aanroeper.
+ * @param name  wat er bewaard wordt, uniek binnen Liber (bv. "webs|https://…/Natuurkunde")
+ */
+export async function withCache<T>(context: WebPartContext, name: string, load: () => Promise<T>, show: (value: T) => void): Promise<void> {
+  const key = cacheKey(context, name);
+  const cached = readCache<T>(key);
+  if (cached !== undefined) show(cached);
+  let fresh: T;
+  try {
+    fresh = await shared(key, load);
+  } catch (err) {
+    if (cached === undefined) throw err;
+    console.warn('Liber: verversen mislukt, de bewaarde versie blijft staan.', err);
+    return;
+  }
+  writeCache(key, fresh);
+  if (cached === undefined || JSON.stringify(cached) !== JSON.stringify(fresh)) show(fresh);
+}
+
+/** Cachenamen, zodat webonderdelen en wis-acties dezelfde gebruiken. */
+export const CACHE_NAMES = {
+  followed: 'followed',
+  webs: (webAbsoluteUrl: string) => `webs|${webAbsoluteUrl.replace(/\/$/, '').toLowerCase()}`,
+  files: (context: WebPartContext, category: LiberCategory, includePages: boolean) =>
+    `files|${context.pageContext.web.absoluteUrl.toLowerCase()}|${category}|${includePages ? 'p' : ''}`,
+  links: (context: WebPartContext) => `links|${context.pageContext.web.absoluteUrl.toLowerCase()}`,
+  studyGuides: (context: WebPartContext) => `studyguides|${context.pageContext.web.absoluteUrl.toLowerCase()}`
+};
+
 function escapeODataString(value: string): string {
   return value.replace(/'/g, "''");
 }
@@ -183,6 +272,7 @@ export async function renameCurrentWeb(context: WebPartContext, newTitle: string
       body: JSON.stringify({ Title: newTitle })
     }
   );
+  clearLiberCache();
   if (!response.ok) {
     await readJson(response);
   }
@@ -197,6 +287,7 @@ export async function deleteCurrentWeb(context: WebPartContext): Promise<void> {
       headers: { ...NO_METADATA, 'X-HTTP-Method': 'DELETE', 'IF-MATCH': '*' }
     }
   );
+  clearLiberCache();
   if (!response.ok) {
     await readJson(response);
   }
@@ -281,7 +372,7 @@ export const WEB_TEMPLATES = {
 } as const;
 
 /**
- * De bestaande masterpagina van Liber (SPEYK.master in de sitecollectie);
+ * De bestaande masterpagina van Liber in de sitecollectie;
  * nodig om nieuwe subsites dezelfde opmaak te geven.
  */
 export function getLiberMasterUrl(context: WebPartContext): string {
@@ -318,6 +409,7 @@ export async function createSubweb(
       }
     })
   });
+  clearLiberCache();
   if (!createResponse.ok) {
     await readJson(createResponse); // gooit een fout met de melding van SharePoint
   }
@@ -386,6 +478,7 @@ export async function followSite(context: WebPartContext, contentUri: string): P
     headers: VERBOSE,
     body: siteActor(contentUri)
   });
+  clearLiberCache(CACHE_NAMES.followed);
   const data = await readJson<{ d?: { Follow?: number } }>(response);
   // SocialFollowResultType: 0 = ok, 1 = volgde al, 2 = limiet bereikt, 3 = interne fout
   const result = data.d?.Follow;
@@ -399,6 +492,7 @@ export async function stopFollowingSite(context: WebPartContext, contentUri: str
     headers: VERBOSE,
     body: siteActor(contentUri)
   });
+  clearLiberCache(CACHE_NAMES.followed);
   if (!response.ok) {
     await readJson(response);
   }

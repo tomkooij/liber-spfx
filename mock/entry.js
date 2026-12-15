@@ -51,7 +51,8 @@ function setHash(path, role) {
 (async () => {
   const state = await loadVakken();
   const mock = new MockLiber(state.vakken);
-  mock.delayMs = 120; // laat de laadtoestand even zien
+  // Vertraging per verzoek; ?delay=1000 doet zo traag als SharePoint (laat bv. het effect van de cache zien)
+  mock.delayMs = Number(new URLSearchParams(location.search).get('delay')) || 120;
   mock.followed = state.followed || [
     { Name: 'Natuurkunde', Uri: `${ORIGIN}${SITE}/Natuurkunde` },
     { Name: 'Licht', Uri: `${ORIGIN}${SITE}/Natuurkunde/Onderbouw/Licht` }

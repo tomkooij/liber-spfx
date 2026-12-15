@@ -2,7 +2,7 @@ import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import { SPPermission } from '@microsoft/sp-page-context';
 import styles from '../../../common/Liber.module.scss';
-import { getSubwebs, type ILiberWeb } from '../../../common/liberApi';
+import { CACHE_NAMES, getSubwebs, withCache, type ILiberWeb } from '../../../common/liberApi';
 import { LiberHeader } from '../../../common/LiberHeader';
 import StudyGuideTree from './StudyGuideTree';
 import SiteMap from './SiteMap';
@@ -28,9 +28,10 @@ const LiberSubsites: React.FC<ILiberSubsitesProps> = ({ context, mode, showStudy
 
   React.useEffect(() => {
     let cancelled = false;
-    getSubwebs(context, context.pageContext.web.absoluteUrl)
-      .then(webs => !cancelled && setState({ status: 'done', webs }))
-      .catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
+    const webUrl = context.pageContext.web.absoluteUrl;
+    withCache(context, CACHE_NAMES.webs(webUrl), () => getSubwebs(context, webUrl), webs => {
+      if (!cancelled) setState({ status: 'done', webs });
+    }).catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
     return () => {
       cancelled = true;
     };

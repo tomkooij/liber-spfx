@@ -77,7 +77,8 @@ masterpagina; "namen webonderdelen" zet hun namen erboven. Links naar Liber-site
 openen de bijbehorende pagina in de mock; voor bestanden en externe links meldt de pagina alleen het adres.
 
 - Data: de echte dump (`../liber-data.json`, `../liber-paginas.json`) als die naast de repo staat, anders de
-  fixture `liberMini`. Altijd de fixture: `$env:MOCK_FIXTURE=1; npm run mock`. Andere poort: `$env:PORT=8766`.
+  fixture `liberMini`. Altijd de fixture: `$env:MOCK_FIXTURE=1; npm run mock`. Andere poort: `$env:PORT=8766`. Zo traag als SharePoint
+  (bv. om de cache te zien werken): `http://127.0.0.1:8765/?delay=1500`.
 - Volgen, ontvolgen en Editor Tools passen alleen de mock in de browser aan; dat blijft bewaard bij herladen,
   "Mock herstellen" zet alles terug. Er gaat niets naar SharePoint.
 - Opmaak: eerst `mock/masterpage.css`, de regels uit corev15.css en de Liber-stylesheet die op een echte pagina

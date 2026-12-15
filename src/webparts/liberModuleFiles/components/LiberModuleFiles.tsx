@@ -1,7 +1,7 @@
 import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import styles from '../../../common/Liber.module.scss';
-import { getModuleFiles, displayName, type ILiberFile, type LiberCategory } from '../../../common/liberApi';
+import { CACHE_NAMES, getModuleFiles, displayName, withCache, type ILiberFile, type LiberCategory } from '../../../common/liberApi';
 import { getFileLinks } from '../../../common/fileLinks';
 import { AppIcon, ExternalLinkIcon } from '../../../common/Icons';
 import { LiberHeader } from '../../../common/LiberHeader';
@@ -30,9 +30,9 @@ const LiberModuleFiles: React.FC<ILiberModuleFilesProps> = ({ context, category,
   React.useEffect(() => {
     let cancelled = false;
     setState({ status: 'loading' });
-    getModuleFiles(context, category, includePages)
-      .then(files => !cancelled && setState({ status: 'done', files }))
-      .catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
+    withCache(context, CACHE_NAMES.files(context, category, includePages), () => getModuleFiles(context, category, includePages), files => {
+      if (!cancelled) setState({ status: 'done', files });
+    }).catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
     return () => {
       cancelled = true;
     };

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import styles from '../../common/Liber.module.scss';
-import { getModuleLinks, type ILiberLink } from '../../common/liberApi';
+import { CACHE_NAMES, getModuleLinks, withCache, type ILiberLink } from '../../common/liberApi';
 import { ExternalLinkIcon } from '../../common/Icons';
 import { LiberHeader } from '../../common/LiberHeader';
 
@@ -16,9 +16,9 @@ const LiberLinks: React.FC<{ context: WebPartContext }> = ({ context }) => {
 
   React.useEffect(() => {
     let cancelled = false;
-    getModuleLinks(context)
-      .then(links => !cancelled && setState({ status: 'done', links }))
-      .catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
+    withCache(context, CACHE_NAMES.links(context), () => getModuleLinks(context), links => {
+      if (!cancelled) setState({ status: 'done', links });
+    }).catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
     return () => {
       cancelled = true;
     };

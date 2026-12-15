@@ -3,6 +3,8 @@ import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import { SPPermission } from '@microsoft/sp-page-context';
 import styles from '../../../common/Liber.module.scss';
 import {
+  CACHE_NAMES,
+  withCache,
   FOLLOWED_CHANGED_EVENT,
   followSite,
   getFollowedSites,
@@ -49,9 +51,10 @@ const LiberAllCourses: React.FC<ILiberAllCoursesProps> = ({ context, title, excl
   React.useEffect(() => {
     let cancelled = false;
     const skip = new Set(excludeKey.split('|'));
-    getSubwebs(context, context.pageContext.site.absoluteUrl)
-      .then(webs => !cancelled && setState({ status: 'done', webs: webs.filter(w => !skip.has(w.title.trim().toLowerCase())) }))
-      .catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
+    const siteUrl = context.pageContext.site.absoluteUrl;
+    withCache(context, CACHE_NAMES.webs(siteUrl), () => getSubwebs(context, siteUrl), webs => {
+      if (!cancelled) setState({ status: 'done', webs: webs.filter(w => !skip.has(w.title.trim().toLowerCase())) });
+    }).catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
     return () => {
       cancelled = true;
     };
@@ -64,9 +67,9 @@ const LiberAllCourses: React.FC<ILiberAllCoursesProps> = ({ context, title, excl
     const load = (): void => {
       // Alleen het antwoord op de laatste aanvraag telt: een trager, ouder antwoord mag een nieuwere stand niet overschrijven.
       const call = ++latest;
-      getFollowedSites(context)
-        .then(sites => !cancelled && call === latest && setFollowed(new Set(sites.map(s => normalize(s.uri)))))
-        .catch(() => undefined);
+      withCache(context, CACHE_NAMES.followed, () => getFollowedSites(context), sites => {
+        if (!cancelled && call === latest) setFollowed(new Set(sites.map(s => normalize(s.uri))));
+      }).catch(() => undefined);
     };
     load();
     window.addEventListener(FOLLOWED_CHANGED_EVENT, load);

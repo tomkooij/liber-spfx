@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
-import { getStudyGuides, naturalCompare, displayName, type IStudyGuideFile } from '../../../common/liberApi';
+import { CACHE_NAMES, getStudyGuides, naturalCompare, displayName, withCache, type IStudyGuideFile } from '../../../common/liberApi';
 import { getFileLinks } from '../../../common/fileLinks';
 import { LiberHeader } from '../../../common/LiberHeader';
 
@@ -86,9 +86,9 @@ const StudyGuideTree: React.FC<{ context: WebPartContext }> = ({ context }) => {
 
   React.useEffect(() => {
     let cancelled = false;
-    getStudyGuides(context)
-      .then(files => !cancelled && setState({ status: 'done', files }))
-      .catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
+    withCache(context, CACHE_NAMES.studyGuides(context), () => getStudyGuides(context), files => {
+      if (!cancelled) setState({ status: 'done', files });
+    }).catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
     return () => {
       cancelled = true;
     };

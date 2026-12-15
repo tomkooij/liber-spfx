@@ -386,6 +386,16 @@ Ontwerpkeuzes:
 - **Volgen:** het plusje doet `POST …/social.following/follow`. Een gevolgd vak krijgt een vinkje. "Mijn vakken" op dezelfde pagina werkt zich meteen bij via een browser-event (`liber-followed-changed`). Resultaat 2 ("limiet bereikt") geeft een melding.
 - **Editor Tools:** "Vak toevoegen", alleen op de root en met `manageSubwebs`.
 
+**Snelheid: één aanvraag en een cache.** Op de rootpagina vroegen de oude scripts "wat volg ik?" drie keer op
+(gemeten 15-12-2026: elk tot 1 s). De webonderdelen delen gelijktijdige aanvragen met dezelfde sleutel
+(`shared` in [liberApi.ts](src/common/liberApi.ts)), dus nu één keer. Daarnaast bewaren ze elke lijst (gevolgde
+sites, subsites, bestanden, links, studiewijzers) in de `localStorage` van de browser, per gebruiker en hooguit
+7 dagen (`withCache`). Bij een volgend bezoek staat de lijst meteen op het scherm; de verse versie uit SharePoint
+vervangt hem zodra die binnen is en verschilt. Lukt verversen niet, dan blijft de bewaarde lijst staan (met een
+waarschuwing in de console). Volgen en ontvolgen wissen de bewaarde gevolgde sites, de Editor Tools wissen alles.
+Gevolg: wat een ander verandert, verschijnt pas na dat verversen, een tel na het laden. De sitemap wordt niet
+bewaard. Tests: [src/test/cache.test.tsx](src/test/cache.test.tsx).
+
 ### 7.5 Verschillen met het origineel, in het kort
 
 - Sorteren werkt nu echt (natuurlijk, op naam). Vroeger was de volgorde die van de server.

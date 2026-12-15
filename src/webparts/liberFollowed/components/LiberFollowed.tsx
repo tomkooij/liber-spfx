@@ -2,6 +2,8 @@ import * as React from 'react';
 import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import styles from '../../../common/Liber.module.scss';
 import {
+  CACHE_NAMES,
+  withCache,
   FOLLOWED_CHANGED_EVENT,
   getFollowedSites,
   liberDepthOfUrl,
@@ -32,9 +34,9 @@ const LiberFollowed: React.FC<ILiberFollowedProps> = ({ context, kind, title }) 
 
   const load = React.useCallback((): (() => void) => {
     let cancelled = false;
-    getFollowedSites(context)
-      .then(all => !cancelled && setState({ status: 'done', sites: all.filter(s => liberDepthOfUrl(context, s.uri) === depth) }))
-      .catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
+    withCache(context, CACHE_NAMES.followed, () => getFollowedSites(context), all => {
+      if (!cancelled) setState({ status: 'done', sites: all.filter(s => liberDepthOfUrl(context, s.uri) === depth) });
+    }).catch((err: Error) => !cancelled && setState({ status: 'error', message: err.message }));
     return () => {
       cancelled = true;
     };
