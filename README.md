@@ -3,6 +3,9 @@
 SPFx 1.24.2 (Heft, React 18, Node 22/24). Vervangt de CEWP-scripts op de **root-, vak-, domein- en modulepagina's**
 (`.../SitePages/Introductiepagina.aspx`), die niet meer werken sinds custom script geblokkeerd is. Zie `../Liber-structuur-en-scripts.md` voor de achtergrond.
 
+**Nieuw hier?** Lees eerst [`LIBER.md`](LIBER.md): hoe Liber op SharePoint is opgebouwd, waarom het stuk is, wat deze code vervangt,
+hoe je de code controleert en wat er aan onderhoud nodig is.
+
 ## Webonderdelen (groep "Liber")
 
 | Webonderdeel | Vervangt | Data (REST, relatief aan de huidige subsite) |
