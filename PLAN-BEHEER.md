@@ -49,36 +49,27 @@ Het pakket installeren verandert de pagina's niet. Daarvoor is een PnP PowerShel
 3. **Nieuwe webonderdelen importeren.** Per CEWP een `ClientSideWebPart` (component-ID en eigenschappen) via `ImportWebPart`/`AddWebPart` in zone `wpz`.
 4. **Wikitekst bijwerken.** De markers `div_{guid}`/`vid_{guid}` in `WikiField` omzetten naar de nieuwe ID's, met `UpdateOverwriteVersion`. Er komt dus geen nieuwe paginaversie bij en de pagina wordt niet uitgecheckt. Daarna de CEWP's verwijderen.
 
-**Veiligheid:**
-- Standaard een droogloop, met een CSV-rapport per pagina.
-- Pagina's die uitgecheckt of afwijkend zijn, of al omgezet, worden overgeslagen.
-- Mislukt de stap met de wikitekst, dan worden de nieuwe webonderdelen teruggedraaid.
-- Het script herhaalt aanroepen bij 429/503 en wacht instelbaar tussen pagina's.
-- Het is idempotent: opnieuw draaien slaat klare pagina's over.
-- Er is een apart terugzetscript.
-
 ## 4. Wat we van u vragen
 
 1. **Risico-inschatting: zelf doen of laten doen.** Graag uw oordeel over twee varianten:
-   - **zelf:** een docent onderhoudt deze code en voert de plaatsing uit, met uw review en de rechten uit punt 3 en 4;
+   - **zelf:** een medewerker van de school onderhoudt deze code en voert de plaatsing uit, met de rechten uit punt 2 en 3;
    - **extern:** een externe partij (als die beschikbaar is) neemt de bouw, de plaatsing en/of het beheer over, eventueel op basis van deze code.
 
    Vergelijk ze op: kans op verstoring van Liber, beveiliging en rechten, continuïteit en onderhoud, doorlooptijd (Liber werkt nu niet) en kosten.
-2. **Review** van deze aanpak en van de code, in het bijzonder:
-   - [liberApi.ts](src/common/liberApi.ts): alle SharePoint-aanroepen;
-   - [scripts/](scripts/README.md): de plaatsing.
-3. **App-catalogus.** Onze voorkeur is een site collection app catalog op `/sites/liber`, met een docent als beheerder ervan. Updates blijven dan binnen Liber en vragen geen tussenkomst. Het alternatief is installatie via de tenant-app-catalogus door u.
-4. **App-registratie in Entra ID voor PnP PowerShell.** Gedelegeerd `SharePoint › AllSites.FullControl`, met admin consent, bijvoorbeeld via `Register-PnPEntraIDAppForInteractiveLogin`. Het script draait interactief onder het eigen account van de uitvoerder. Wilt u liever zelf de plaatsing draaien, dan kan dat ook.
-5. **Afstemming over het moment.** De bulkplaatsing gebeurt per vak, buiten lestijd.
+2. **App-catalogus.** Onze voorkeur is een site collection app catalog op `/sites/liber`, met een medewerker van de school als beheerder ervan. Updates blijven dan binnen Liber en vragen geen tussenkomst. Het alternatief is installatie via de tenant-app-catalogus door u.
+3. **App-registratie in Entra ID voor PnP PowerShell.** Gedelegeerd `SharePoint › AllSites.FullControl`, met admin consent, bijvoorbeeld via `Register-PnPEntraIDAppForInteractiveLogin`. Het script draait interactief onder het eigen account van de uitvoerder. Wilt u liever zelf de plaatsing draaien, dan kan dat ook.
+4. **Afstemming over het moment.** De bulkplaatsing gebeurt per vak, buiten lestijd.
+
+**Optioneel: review.** Wilt u de aanpak of de code beoordelen, dan zijn de belangrijkste bestanden [liberApi.ts](src/common/liberApi.ts) (alle SharePoint-aanroepen) en [scripts/](scripts/README.md) (de plaatsing).
 
 ## 5. Uitrol met beslismomenten
 
 | Fase | Inhoud | Gereed als |
 |---|---|---|
-| 0. Review | Dit plan, de code, de risico-inschatting (§4) en de vragen in §6 | akkoord en keuze zelf/extern |
+| 0. Beoordeling | Dit plan, de risico-inschatting (§4) en de vragen in §6; optioneel een review van de code | akkoord en keuze zelf/extern |
 | 1. Installatie | `.sppkg` in de app-catalogus; controle in de workbench en op één pagina met de hand | webonderdelen tonen echte data |
 | 2. Testvak | Afgeschermd vak `ZZTestLiber` met domein en module. Plaatsing, Editor Tools (aanmaken, hernoemen, verwijderen, masterpagina op nieuwe subsite) en terugzetten testen | alle punten uit [TESTPLAN.md](TESTPLAN.md) laag 5 groen |
-| 3. Pilot | Eén echt vak (Natuurkunde), een week in gebruik door een leerling- en docentengroep | geen blokkerende meldingen |
+| 3. Pilot | Eén echt vak (Natuurkunde), een week in gebruik door een groep leerlingen en medewerkers | geen blokkerende meldingen |
 | 4. Uitrol | Overige vakken per batch, dan de root; elke batch eerst als droogloop | rapport zonder fouten |
 | 5. Nazorg | Sitesjablonen bijwerken (§6); de CEWP-scripts in de Style Library archiveren | nieuwe subsites krijgen de nieuwe webonderdelen |
 
