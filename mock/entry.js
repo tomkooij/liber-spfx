@@ -67,7 +67,9 @@ function setHash(path, role) {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== ORIGIN) return;
+    // Volledige SharePoint-links én paden zonder host ("/sites/liber/Engels", zoals "Alle vakken" ze maakt)
+    const sameHostPath = url.origin === location.origin && url.pathname.toLowerCase().startsWith(SITE);
+    if (url.origin !== ORIGIN && !sameHostPath) return;
     e.preventDefault();
     let rel = decodeURIComponent(url.pathname).replace(/\/SitePages\/.*$/i, '').replace(/\/$/, '');
     if (mock.find('~' + rel.substring(SITE.length))) {
