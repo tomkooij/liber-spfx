@@ -115,7 +115,7 @@ Let op: Editor Tools werkt in de workbench **echt** (module hernoemen/verwijdere
 
 ## Plaatsen op alle pagina's
 
-Zie [`scripts/README.md`](scripts/README.md): PnP-scripts die de oude CEWP's op alle 1641 `Introductiepagina.aspx`'s vervangen door deze webonderdelen,
+Overzicht van de hele uitrol: [`DEPLOY.md`](DEPLOY.md). Technische details: [`scripts/README.md`](scripts/README.md): PnP-scripts die de oude CEWP's op alle 1641 `Introductiepagina.aspx`'s vervangen door deze webonderdelen,
 op dezelfde plek. Standaard een droogloop met rapport, en met back-up en terugzetscript.
 
 ## Productie
