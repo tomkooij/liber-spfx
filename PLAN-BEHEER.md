@@ -14,7 +14,7 @@ Alle lijsten op die pagina's komen uit **Content Editor-webonderdelen (CEWP)**, 
 
 Sinds Microsoft custom script standaard blokkeert (`DenyAddAndCustomizePages`, NoScript), verwijdert SharePoint de `<script>`-blokken uit die CEWP's. Alle lijsten zijn daardoor leeg.
 
-**Sinds vrijdag 11 december 2026 is er geen noodoplossing meer.** Tot dan konden we custom script steeds tijdelijk (24 uur) weer toestaan, zodat Liber bleef werken. Dat werkt sinds die dag niet meer, en we gaan ervan uit dat het ook niet meer terugkomt. Microsoft bouwt custom script al sinds 2024 af. De pagina's van Liber tonen nu geen lesmateriaal meer; het is alleen nog via het menu of met een directe link te bereiken. Een structurele oplossing is dus nodig, en snel.
+**Sinds vrijdag 11 december 2026 is er geen noodoplossing meer.** Tot dan werd custom script, lijkt het, steeds tijdelijk (24 uur) weer toegestaan, zodat Liber bleef werken. Dat werkt sinds die dag niet meer in onze toepassing, en we gaan ervan uit dat het ook niet meer terugkomt. Microsoft bouwt custom script al sinds 2024 af. De pagina's van Liber tonen nu geen lesmateriaal meer; het is alleen nog via het menu of met een directe link te bereiken. Een structurele oplossing is dus nodig, en snel.
 
 Wat nog werkt: de scripts in de masterpagina (menu, vertaaltooltips, het laden van iframes). Op de achtergrond is ook alle inhoud intact. Een technische beschrijving van het oude en het nieuwe systeem staat in [LIBER.md](LIBER.md).
 
@@ -77,7 +77,6 @@ Het pakket installeren verandert de pagina's niet. Daarvoor is een PnP PowerShel
 
 | Onderwerp | Inschatting | Maatregel |
 |---|---|---|
-| `ImportWebPart` van een `ClientSideWebPart` op een klassieke wikipagina in een NoScript-site | verwacht toegestaan (SPFx valt niet onder NoScript), nog niet bewezen | als eerste testen in fase 1–2; de XML vergelijken met een handmatig geplaatst exemplaar |
 | Werkt een site collection app catalog op een NoScript-site? | graag uw ervaring | anders de tenant-app-catalogus |
 | Terugzetten van CEWP's onder NoScript | `ImportWebPart` van een CEWP kan worden geweigerd | de CEWP's werken toch niet meer, ook niet tijdelijk; terugzetten is alleen nodig als een nieuwe pagina slechter is dan de huidige. De back-up van `WikiField` blijft bewaard |
 | Sitesjablonen (`Vaksite`/`Domein`/`Module template`) bevatten nog CEWP's | nieuwe subsites krijgen eerst lege lijsten | tot aanpassing: het script per nieuwe subsite draaien; daarna de sjablonen bijwerken |
