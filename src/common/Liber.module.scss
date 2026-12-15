@@ -277,6 +277,18 @@
       justify-content: center;
       color: #bbb;
       cursor: pointer;
+      text-indent: 0 !important;
+    }
+
+    // De Liber-stylesheet van de masterpagina zet hier met ::after een eigen FontAwesome-kruisje/-plusje
+    // neer (en verbergt de knoptekst met text-indent). Wij tekenen zelf een SVG-icoon, dus het oude
+    // icoon uitzetten; anders staan er op een echte Liber-pagina twee iconen naast elkaar.
+    .listContentFollowingSocial::after,
+    .listContentFollowingSocial:hover::after,
+    #webcontainer .listContentFollowingSocial::after,
+    #webcontainer .listContentFollowingSocial:hover::after {
+      content: none !important;
+      display: none !important;
     }
 
     button.listContentFollowingSocial:hover,
