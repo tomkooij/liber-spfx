@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "5a8f2c61-3e4b-4d7a-b9c2-8e1f0a6d3b57",
+  "alias": "LiberFollowedWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+  "supportsThemeVariants": false,
+
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Liber" },
+      "title": { "default": "Liber – Mijn modules" },
+      "description": { "default": "Modules die je volgt, met een kruisje om te stoppen met volgen" },
+      "officeFabricIconFontName": "FavoriteStar",
+      "properties": { "kind": "Modules", "title": "Mijn modules" }
+    },
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Liber" },
+      "title": { "default": "Liber – Mijn vakken" },
+      "description": { "default": "Vakken die je volgt, met een kruisje om te stoppen met volgen" },
+      "officeFabricIconFontName": "FavoriteStar",
+      "properties": { "kind": "Vakken", "title": "Mijn vakken" }
+    }
+  ]
+}

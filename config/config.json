@@ -33,6 +33,22 @@
           "manifest": "./src/webparts/liberSubsites/LiberSubsitesWebPart.manifest.json"
         }
       ]
+    },
+    "liber-followed-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/liberFollowed/LiberFollowedWebPart.js",
+          "manifest": "./src/webparts/liberFollowed/LiberFollowedWebPart.manifest.json"
+        }
+      ]
+    },
+    "liber-all-courses-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/liberAllCourses/LiberAllCoursesWebPart.js",
+          "manifest": "./src/webparts/liberAllCourses/LiberAllCoursesWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},

@@ -1,8 +1,7 @@
 # liber-spfx – SPFx-vervanging voor de Liber-scripts
 
-SPFx 1.24.2 (Heft, React 18, Node 22/24). Vervangt de CEWP-scripts op de **module-, domein- en vakpagina's**
-(`.../SitePages/Introductiepagina.aspx`), die niet meer werken sinds custom script geblokkeerd is.
-De rootpagina (Mijn modules, Mijn vakken, Alle vakken) volgt nog. Zie `../Liber-structuur-en-scripts.md` voor de achtergrond.
+SPFx 1.24.2 (Heft, React 18, Node 22/24). Vervangt de CEWP-scripts op de **root-, vak-, domein- en modulepagina's**
+(`.../SitePages/Introductiepagina.aspx`), die niet meer werken sinds custom script geblokkeerd is. Zie `../Liber-structuur-en-scripts.md` voor de achtergrond.
 
 ## Webonderdelen (groep "Liber")
 
@@ -12,6 +11,8 @@ De rootpagina (Mijn modules, Mijn vakken, Alle vakken) volgt nog. Zie `../Liber-
 | Liber – Links (`LiberLinks`) | `HandigeLinks.js` | `Handige links`, CAML uit weergave "Alle koppelingen" |
 | Liber – Editor Tools (`LiberEditorTools`) | `EditorTools.js` | rechtencheck `editListItems`; hernoemen/verwijderen via `_api/web` |
 | Liber – Domeinen / Modules (`LiberSubsites`, eigenschap `mode`) | `SiteStructure.js` (vak- en domeinpagina) | `_api/web/webs`; op een vak ook `Vakinhoud` (studiewijzers) en de sitemap |
+| Liber – Mijn modules / Mijn vakken (`LiberFollowed`, eigenschap `kind`) | `FollowedModules.js`, `FollowedCourses.js` (root) | `_api/social.following/my/followed(types=4)`; ontvolgen via `stopfollowing` |
+| Liber – Alle vakken (`LiberAllCourses`, eigenschap `exclude`) | `SiteStructureAlleVakken.js` (root) | `_api/web/webs` van de root; volgen via `social.following/follow` |
 
 `LiberSubsites` kiest zelf de modus: op een vak (`/sites/liber/{Vak}`) "Domeinen", met studiewijzers en sitemap;
 op een domein "Modules". Voor gebruikers met `manageSubwebs` toont het Editor Tools:
@@ -23,6 +24,13 @@ Verschillen met `SiteStructure.js`:
 - Sitemap: wordt pas opgehaald bij het openklappen, twee niveaus diep (domein → module), maximaal 4 verzoeken tegelijk.
   Het origineel crawlde bij elke paginaweergave recursief alle subsites.
 - Bij meer dan 10 subsites twee kolommen (vanaf 600px breed).
+
+Rootpagina:
+- **Mijn modules / Mijn vakken** tonen de sites die je volgt (de ster "Volgen" van SharePoint) op moduleniveau (3 diep) of vakniveau (1 diep).
+  Het kruisje stopt met volgen, zonder de pagina te herladen.
+- **Alle vakken** toont alle vakken behalve "Zoeken". Het plusje volgt een vak; een vak dat je al volgt krijgt een groen vinkje.
+  "Mijn vakken" op dezelfde pagina werkt zich dan meteen bij (het oude script herlaadde de hele pagina).
+- Voor gebruikers met `manageSubwebs` toont "Alle vakken" op de root Editor Tools met "Vak toevoegen" (sjabloon `Vaksite template`).
 
 Gedrag t.o.v. het origineel:
 - Zelfde id's/klassen (`Results-Compendium-Header`, `Results-Toetsen-List-Item`, `#HorizontalTiles .tile`, `EditorBlock-…`),
@@ -65,6 +73,7 @@ Wissel van module door alleen dat pad aan te passen, bv.:
 | Lege/spookmodule | `/sites/liber/Natuurkunde/AVaardigheden/Testmodule1` |
 | Vakpagina met studiewijzers (`LiberSubsites`) | `/sites/liber/Natuurkunde` |
 | Domein met 12 modules (`LiberSubsites`) | `/sites/liber/Natuurkunde/Onderbouw` |
+| Rootpagina (`LiberFollowed`, `LiberAllCourses`) | `/sites/liber` |
 
 In de workbench: **+** → groep **Liber** → voeg in deze volgorde toe:
 Editor Tools, Compendium, Opdrachten, Toetsen, Links. Zo krijg je de indeling van de oude modulepagina.
@@ -73,8 +82,10 @@ Met het potloodje kun je per webonderdeel "Bron tonen" aanzetten om te zien of e
 Vergelijk met de verwachte inhoud in `../liber-data.json` / `../liber-paginas.json` (sleutel `~/Natuurkunde/Onderbouw/Licht`).
 
 Op een vak of domein voeg je alleen **Liber – Domeinen / Modules** toe.
+Op de root voeg je **Liber – Mijn modules**, **Liber – Mijn vakken** en **Liber – Alle vakken** toe.
+Volgen en ontvolgen werken echt (het verandert je eigen lijst met gevolgde sites), maar raken verder niemand.
 
-Let op: Editor Tools werkt in de workbench **echt** (module hernoemen/verwijderen, domein hernoemen, domein/module toevoegen). Test dat alleen op een testmodule of -domein.
+Let op: Editor Tools werkt in de workbench **echt** (module hernoemen/verwijderen, domein hernoemen, vak/domein/module toevoegen). Test dat alleen op een testmodule of -domein.
 
 ### Als de workbench niet laadt
 - "Kan geen verbinding maken met localhost": draait `npm run start` nog? Open `https://localhost:4321/temp/build/manifests.js` één keer en accepteer het certificaat.

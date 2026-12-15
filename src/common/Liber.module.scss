@@ -222,6 +222,79 @@
       padding: 4px 0;
     }
 
+    // Rootpagina: Mijn modules / Mijn vakken / Alle vakken
+    #listContainerFollowingModules,
+    #listContainerFollowingCourses {
+      padding-left: 0 !important;
+      margin: 0 0 20px;
+      list-style: none;
+    }
+
+    #containerFollowingModules ul li,
+    #containerFollowingCourses ul li {
+      padding: 0 !important;
+      background: none !important;
+      position: relative;
+      border-bottom: solid 1px #dfdfdf;
+      list-style: none;
+    }
+
+    #containerFollowingModules ul li a,
+    #containerFollowingCourses ul li a {
+      display: block;
+      padding: 5px 2em 5px 5px;
+      color: #000;
+      font-size: 16px;
+      font-weight: 100;
+      text-decoration: none;
+    }
+
+    #containerFollowingModules ul li a:hover,
+    #containerFollowingCourses ul li a:hover {
+      background-color: #fbfbfb;
+      font-weight: bold;
+    }
+
+    #containerFollowingModules .liber-empty,
+    #containerFollowingCourses .liber-empty {
+      padding: 5px !important;
+      font-style: italic;
+    }
+
+    #webcontainer ul li:has(> .listContentFollowingSocial) > a {
+      padding-right: 2em;
+    }
+
+    .listContentFollowingSocial {
+      all: unset;
+      position: absolute !important;
+      top: 0;
+      right: 0;
+      width: 1.75em;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bbb;
+      cursor: pointer;
+    }
+
+    button.listContentFollowingSocial:hover,
+    button.listContentFollowingSocial:focus-visible {
+      color: #015ca7;
+      background: #fff;
+    }
+
+    button.listContentFollowingSocial:disabled {
+      cursor: progress;
+      opacity: 0.4;
+    }
+
+    .listContentFollowingSocial.is-followed {
+      color: #4c9a2a;
+      cursor: default;
+    }
+
     // Handige links (Tiles.css)
     #HorizontalTiles {
       overflow: hidden;

@@ -266,6 +266,7 @@ export async function getStudyGuides(context: WebPartContext): Promise<IStudyGui
 }
 
 export const WEB_TEMPLATES = {
+  Vak: '{D2C23379-BE82-4438-8AE4-C0D19951992A}#Vaksite template',
   Domein: '{B1B86738-007B-4F1C-8ECE-D8FE9A394A25}#Domein template',
   Module: '{1DCEB0EE-6C7B-456C-867F-0DB968EB45A1}#Module template incl links'
 } as const;
@@ -327,6 +328,89 @@ export async function createSubweb(
     throw new Error(`Subsite aangemaakt, maar de masterpagina instellen mislukte (HTTP ${masterResponse.status}).`);
   }
   return `${context.pageContext.web.serverRelativeUrl.replace(/\/$/, '')}/${urlSegment}`;
+}
+
+// ---------- volgen (rootpagina) ----------
+
+export interface ILiberFollowedSite {
+  name: string;
+  /** Absolute URL zoals SharePoint die bij het volgen opslaat */
+  uri: string;
+}
+
+const VERBOSE = {
+  Accept: 'application/json;odata=verbose',
+  'Content-Type': 'application/json;odata=verbose',
+  'odata-version': ''
+};
+
+function socialEndpoint(context: WebPartContext): string {
+  return `${context.pageContext.web.absoluteUrl.replace(/\/$/, '')}/_api/social.following`;
+}
+
+/** Aantal URL-segmenten onder de sitecollectie: 1 = vak, 2 = domein, 3 = module; -1 = buiten Liber. */
+export function liberDepthOfUrl(context: WebPartContext, absoluteUrl: string): number {
+  const siteAbs = context.pageContext.site.absoluteUrl.replace(/\/$/, '').toLowerCase();
+  let url = absoluteUrl.replace(/\/$/, '');
+  try {
+    url = decodeURI(url);
+  } catch {
+    /* laat de URL zoals hij is */
+  }
+  if (!url.toLowerCase().startsWith(`${siteAbs}/`)) return -1;
+  return url.substring(siteAbs.length + 1).split('/').filter(Boolean).length;
+}
+
+/** Sites die de gebruiker volgt (social.following/my/followed(types=4)), alleen binnen Liber. */
+export async function getFollowedSites(context: WebPartContext): Promise<ILiberFollowedSite[]> {
+  const response = await context.spHttpClient.get(`${socialEndpoint(context)}/my/followed(types=4)`, SPHttpClient.configurations.v1, {
+    headers: VERBOSE
+  });
+  type Actor = { Name?: string; Uri?: string; ContentUri?: string };
+  const data = await readJson<{ d?: { Followed?: { results?: Actor[] } | Actor[] } }>(response);
+  const followed = data.d?.Followed;
+  const actors: Actor[] = Array.isArray(followed) ? followed : followed?.results ?? [];
+  return actors
+    .map(a => ({ name: a.Name ?? '', uri: a.Uri || a.ContentUri || '' }))
+    .filter(a => a.uri && liberDepthOfUrl(context, a.uri) > 0)
+    .sort((a, b) => naturalCompare(a.name, b.name));
+}
+
+function siteActor(contentUri: string): string {
+  return JSON.stringify({
+    actor: { __metadata: { type: 'SP.Social.SocialActorInfo' }, ActorType: 2, ContentUri: contentUri, Id: null }
+  });
+}
+
+/** Een site volgen (SocialFollowingManager.follow). */
+export async function followSite(context: WebPartContext, contentUri: string): Promise<void> {
+  const response = await context.spHttpClient.post(`${socialEndpoint(context)}/follow`, SPHttpClient.configurations.v1, {
+    headers: VERBOSE,
+    body: siteActor(contentUri)
+  });
+  const data = await readJson<{ d?: { Follow?: number } }>(response);
+  // SocialFollowResultType: 0 = ok, 1 = volgde al, 2 = limiet bereikt, 3 = interne fout
+  const result = data.d?.Follow;
+  if (result === 2) throw new Error('je volgt al het maximale aantal sites');
+  if (result === 3) throw new Error('SharePoint meldt een interne fout');
+}
+
+/** Stoppen met volgen (social.following/stopfollowing). */
+export async function stopFollowingSite(context: WebPartContext, contentUri: string): Promise<void> {
+  const response = await context.spHttpClient.post(`${socialEndpoint(context)}/stopfollowing`, SPHttpClient.configurations.v1, {
+    headers: VERBOSE,
+    body: siteActor(contentUri)
+  });
+  if (!response.ok) {
+    await readJson(response);
+  }
+}
+
+/** Andere Liber-webonderdelen op dezelfde pagina laten weten dat de gevolgde sites zijn veranderd. */
+export const FOLLOWED_CHANGED_EVENT = 'liber-followed-changed';
+
+export function notifyFollowedChanged(): void {
+  window.dispatchEvent(new CustomEvent(FOLLOWED_CHANGED_EVENT));
 }
 
 // ---------- hulpfuncties ----------

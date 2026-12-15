@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "8b4d6e12-7c3a-4f9e-a5d1-2e6b9c0f4a83",
+  "alias": "LiberAllCoursesWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart"],
+  "supportsThemeVariants": false,
+
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Liber" },
+      "title": { "default": "Liber – Alle vakken" },
+      "description": { "default": "Alle vakken van Liber, met een plusje om een vak te volgen" },
+      "officeFabricIconFontName": "Library",
+      "properties": { "title": "Alle vakken", "exclude": "Zoeken" }
+    }
+  ]
+}

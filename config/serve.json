@@ -2,5 +2,5 @@
   "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/spfx-serve.schema.json",
   "port": 4321,
   "https": true,
-  "initialPage": "https://coornhert.sharepoint.com/sites/liber/Natuurkunde/_layouts/15/workbench.aspx"
+  "initialPage": "https://coornhert.sharepoint.com/sites/liber/_layouts/15/workbench.aspx"
 }
