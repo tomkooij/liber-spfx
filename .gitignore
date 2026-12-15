@@ -36,3 +36,6 @@ obj
 
 # Styles Generated Code
 *.scss.ts
+
+# Uitvoer van de plaatsingsscripts (rapporten, back-ups)
+scripts/output

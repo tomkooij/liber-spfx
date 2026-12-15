@@ -25,6 +25,10 @@ jobs:
       - name: Bouwen en testen
         run: npm run build
 
+      - name: Plaatsingsscripts testen (offline)
+        shell: pwsh
+        run: ./scripts/test/Test-LiberPlacement.ps1
+
       - name: Testresultaten
         if: always()
         uses: actions/upload-artifact@v4

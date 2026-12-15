@@ -113,6 +113,11 @@ Let op: Editor Tools werkt in de workbench **echt** (module hernoemen/verwijdere
 - Workbench geblokkeerd op deze site: maak in de module een moderne pagina (Sitepagina's → Nieuw → Sitepagina) en open die met
   `?debugManifestsFile=https://localhost:4321/temp/build/manifests.js&loadSPFX=true&noredir=true`. Kies "Foutopsporingsscripts laden"; dan staan de Liber-webonderdelen in de werkset.
 
+## Plaatsen op alle pagina's
+
+Zie [`scripts/README.md`](scripts/README.md): PnP-scripts die de oude CEWP's op alle 1641 `Introductiepagina.aspx`'s vervangen door deze webonderdelen,
+op dezelfde plek. Standaard een droogloop met rapport, en met back-up en terugzetscript.
+
 ## Productie
 
 ```powershell

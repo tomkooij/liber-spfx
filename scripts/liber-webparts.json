@@ -1,0 +1,65 @@
+{
+  "$comment": "Welke oude CEWP (herkend aan de bestandsnaam in ContentLink, hoofdletterongevoelig) door welk SPFx-webonderdeel wordt vervangen. componentId = id uit de manifest.json van het webonderdeel.",
+  "replacements": [
+    {
+      "script": "loadFilesCompendium.js",
+      "title": "Liber – Compendium",
+      "componentId": "028e9b77-c55a-469a-89ee-e8d6846c6d57",
+      "properties": { "category": "Compendium", "includePages": true, "showSource": false }
+    },
+    {
+      "script": "loadFilesOpdrachten.js",
+      "title": "Liber – Opdrachten",
+      "componentId": "028e9b77-c55a-469a-89ee-e8d6846c6d57",
+      "properties": { "category": "Opdrachten", "includePages": true, "showSource": false }
+    },
+    {
+      "script": "loadFilesToetsen.js",
+      "title": "Liber – Toetsen",
+      "componentId": "028e9b77-c55a-469a-89ee-e8d6846c6d57",
+      "properties": { "category": "Toetsen", "includePages": true, "showSource": false }
+    },
+    {
+      "script": "HandigeLinks.js",
+      "title": "Liber – Links",
+      "componentId": "6b8810a1-c068-468c-a0d9-cc65f2bcc209",
+      "properties": {}
+    },
+    {
+      "script": "EditorTools.js",
+      "title": "Liber – Editor Tools",
+      "componentId": "c910b06c-9cbc-4e84-a862-c4c39bd451fa",
+      "properties": {}
+    },
+    {
+      "script": "SiteStructure.js",
+      "title": "Liber – Domeinen / Modules",
+      "componentId": "d3c1e7a4-5b2f-4f0e-9a61-7c8e2b4d9f13",
+      "properties": { "mode": "auto", "showStudyGuides": true, "showSiteMap": true }
+    },
+    {
+      "script": "FollowedModules.js",
+      "title": "Liber – Mijn modules",
+      "componentId": "5a8f2c61-3e4b-4d7a-b9c2-8e1f0a6d3b57",
+      "properties": { "kind": "Modules", "title": "Mijn modules" }
+    },
+    {
+      "script": "FollowedCourses.js",
+      "title": "Liber – Mijn vakken",
+      "componentId": "5a8f2c61-3e4b-4d7a-b9c2-8e1f0a6d3b57",
+      "properties": { "kind": "Vakken", "title": "Mijn vakken" }
+    },
+    {
+      "script": "SiteStructureAlleVakken.js",
+      "title": "Liber – Alle vakken",
+      "componentId": "8b4d6e12-7c3a-4f9e-a5d1-2e6b9c0f4a83",
+      "properties": { "title": "Alle vakken", "exclude": "Zoeken" }
+    }
+  ],
+  "expectedPerLevel": {
+    "0": ["FollowedModules.js", "FollowedCourses.js", "SiteStructureAlleVakken.js"],
+    "1": ["SiteStructure.js"],
+    "2": ["SiteStructure.js"],
+    "3": ["EditorTools.js", "loadFilesCompendium.js", "loadFilesOpdrachten.js", "loadFilesToetsen.js", "HandigeLinks.js"]
+  }
+}

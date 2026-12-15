@@ -30,7 +30,7 @@ Ook nog nooit getest:
 - Het `.sppkg`-pakket zelf: installeren, de webonderdelen op een **klassieke** pagina zetten, en hoe ze daar samengaan met de Liber-stylesheet en de Liber-masterpagina.
 - Gedrag voor een **leerling** (alleen leesrechten). Tot nu toe is alles als site-eigenaar bekeken.
 - Andere browsers en apparaten (iPad, Mac, telefoon) en de `ms-word:`-links daarop.
-- Het nog te schrijven PnP-plaatsingsscript.
+- Het PnP-plaatsingsscript tegen SharePoint (de logica is offline getest).
 
 **Laag 1 en 2 zijn gebouwd** (15 december 2026): 80 tests in Jest, die draaien bij `npm test`, `npm run build` en in GitHub Actions.
 Daarbij is één echte fout gevonden en opgelost: een `#` of `%` in een bestandsnaam gaf een kapotte link (`encodeURI` codeert `#` niet).
@@ -277,7 +277,7 @@ Tot nu toe draaide alles als debug-script vanaf `localhost`. Pas met het geïnst
 
 ## 7. Laag 6 – Pilot en uitrol
 
-1. **PnP-plaatsingsscript** (`scripts/Set-LiberWebParts.ps1`, nog te schrijven):
+1. **PnP-plaatsingsscript** (`scripts/Set-LiberWebParts.ps1`, **gebouwd** op 15 december 2026; offline getest, nog niet tegen SharePoint; zie `scripts/README.md`):
    - per pagina de CEWP's met de bekende `ContentLink` verwijderen en de SPFx-webonderdelen op dezelfde plek zetten;
    - eerst een `-WhatIf`-modus die alleen rapporteert wat er zou veranderen;
    - een back-up van elke pagina vóór de wijziging (de pagina-XML exporteren);
@@ -286,7 +286,7 @@ Tot nu toe draaide alles als debug-script vanaf `localhost`. Pas met het geïnst
 2. **Droogloop** op alle 1641 pagina's met `-WhatIf`: hoeveel pagina's wijken af van het verwachte patroon (andere CEWP's, handmatig aangepast)?
 3. **Pilot**: het testvak, daarna één echt vak (Natuurkunde), een week lang. Vraag 2–3 collega's en een paar leerlingen om feedback.
 4. **Uitrol** per vak, in kleine porties (throttling), buiten lestijd.
-5. **Terugdraaien**: de back-up-XML terugzetten (script `Restore-LiberPages.ps1`). Omdat de oude CEWP's toch niet meer werken, is terugdraaien alleen nodig als de nieuwe pagina's slechter zijn dan de huidige kapotte.
+5. **Terugdraaien**: de back-up-XML terugzetten (script `Restore-LiberPages.ps1`, gebouwd). Omdat de oude CEWP's toch niet meer werken, is terugdraaien alleen nodig als de nieuwe pagina's slechter zijn dan de huidige kapotte.
 
 ---
 
