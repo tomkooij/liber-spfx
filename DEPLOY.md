@@ -1,15 +1,19 @@
 # Uitrol van liber-spfx
 
+> **Stand op 30 december 2026: begin nog niet met plaatsen.** De oude pagina's werken weer: het beheer heeft de scripts naar `SiteAssets` van elke subsite gekopieerd, zodat SharePoint ze weer vertrouwt ([LIBER.md §6.2](LIBER.md#62-stand-op-30-december-2026)). De plaatsing vervangt dus werkende pagina's.
+>
+> Stem eerst af of deze uitrol nog nodig is ([PLAN-BEHEER.md](PLAN-BEHEER.md), §4, punt 1). Er is een nieuwe moderne site, `/sites/liber-portal`, en klassieke pagina's worden vanaf 1 oktober 2028 alleen-lezen ([Microsoft Learn](https://learn.microsoft.com/en-us/sharepoint/classic-user-created-page-deprecation)), ook met deze webonderdelen.
+
 Hoe de Liber-webonderdelen van deze repo op de echte Liber-pagina's komen. In het kort:
 
 1. **Het pakket installeren.** Een beheerder zet `liber-spfx.sppkg` in een app-catalogus.
-2. **De webonderdelen op de pagina's zetten.** Een PnP-script vervangt op alle 1641 pagina's de oude, geblokkeerde Inhoudseditor-webonderdelen (CEWP's) door de nieuwe.
+2. **De webonderdelen op de pagina's zetten.** Een PnP-script vervangt op alle 1641 pagina's de oude Inhoudseditor-webonderdelen (CEWP's) door de nieuwe.
 
 Pas na stap 2 ziet een leerling of docent iets veranderen. Technische details staan in [scripts/README.md](scripts/README.md); de tests staan in [TESTPLAN.md](TESTPLAN.md).
 
 ## Waarom twee stappen
 
-Installeert een beheerder het pakket, dan staan de webonderdelen alleen in de lijst "Webonderdeel invoegen". Op de pagina's zelf verandert niets. Elke `Introductiepagina.aspx` heeft nog de oude CEWP's die naar de geblokkeerde scripts verwijzen. Met de hand 1641 pagina's aanpassen is ondoenlijk:
+Installeert een beheerder het pakket, dan staan de webonderdelen alleen in de lijst "Webonderdeel invoegen". Op de pagina's zelf verandert niets. Elke `Introductiepagina.aspx` heeft nog de oude CEWP's die naar de oude scripts verwijzen. Met de hand 1641 pagina's aanpassen is ondoenlijk:
 
 | Niveau | Aantal |
 |---|---|
@@ -43,7 +47,7 @@ Install-Module PnP.PowerShell -Scope CurrentUser
 | `scripts/liber-webparts.json` | welke oude CEWP door welk nieuw webonderdeel wordt vervangen, met welke instellingen | – |
 
 Per pagina gebeurt dit:
-1. Het script zoekt de oude CEWP's aan de hand van het script waar ze naar verwijzen:
+1. Het script zoekt de oude CEWP's aan de hand van de bestandsnaam van het script waar ze naar verwijzen. De map maakt niet uit, dus ook de koppelingen naar `SiteAssets` worden herkend:
 
    | Oud script | Nieuw webonderdeel |
    |---|---|
@@ -76,7 +80,7 @@ Per pagina gebeurt dit:
    ```
 2. **Testvak maken.** Maak het testvak `ZZTestLiber` aan, met eigen rechten zodat leerlingen het niet zien, en daarin een domein en een module.
 3. **De XML controleren.** Zet in het testvak met de hand één Liber-webonderdeel op een pagina en vergelijk de XML met wat het script maakt (zie [scripts/README.md](scripts/README.md), stap 2).
-4. **Eén testmodule omzetten, en het terugzetten proberen.**
+4. **Eén testmodule omzetten, en het terugzetten proberen.** Ga pas door naar een echt vak als het terugzetten lukt.
    ```powershell
    .\Set-LiberWebParts.ps1 -ClientId <client-id> -Scope /sites/liber/ZZTestLiber/TestDomein/TestModule -NoRecurse -Apply
    .\Restore-LiberPages.ps1 -ClientId <client-id> -BackupFolder .\output\backup-<tijd>
@@ -86,7 +90,7 @@ Per pagina gebeurt dit:
 
 ## Nog onzeker
 
-- **Nog niet tegen SharePoint gedraaid.** De logica is offline getest (87 controles, ook in GitHub Actions). Of SharePoint de aanroepen accepteert, blijkt pas in het testvak.
+- **Nog niet tegen SharePoint gedraaid.** De logica is offline getest (118 controles, ook in GitHub Actions). Of SharePoint de aanroepen accepteert, blijkt pas in het testvak.
 - **De XML van de nieuwe webonderdelen** is opgebouwd zoals SharePoint die voor klassieke pagina's exporteert, maar nog niet tegen een echte pagina gecontroleerd. Daarom stap 3.
-- **Terugzetten kan worden geweigerd.** De scriptblokkade kan het opnieuw plaatsen van de oude CEWP's tegenhouden. Het rapport meldt dat dan. De oude CEWP's werken toch niet meer, dus terugzetten is alleen nodig als een nieuwe pagina slechter is dan de huidige kapotte.
+- **Terugzetten kan worden geweigerd.** De scriptblokkade kan het opnieuw plaatsen van de oude CEWP's tegenhouden. Het rapport meldt dat dan. Zolang de oude CEWP's werken is dat een echt risico: lukt terugzetten niet, dan kun je een werkende pagina niet herstellen. Zet daarom geen echt vak om voordat terugzetten in het testvak is gelukt (stap 4). Laat ook de scripts in `SiteAssets` staan, en sla ze niet opnieuw op: een teruggezette CEWP werkt alleen met een vertrouwd bestand.
 - **Titelbalken.** De nieuwe webonderdelen tekenen hun eigen titelbalk. SharePoint zet er dus geen titel boven, ook niet op de rootpagina.

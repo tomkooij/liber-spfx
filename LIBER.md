@@ -2,12 +2,12 @@
 
 Liber is de digitale lesmethode-omgeving van het Coornhert Gymnasium, gebouwd op SharePoint Online. Dit document beschrijft drie dingen:
 - hoe Liber is opgebouwd;
-- waarom het niet meer goed werkt;
+- waarom het in december 2026 stukging, en hoe het er nu voor staat;
 - wat de code in deze repo vervangt.
 
 Het is bedoeld voor iemand die Liber nog niet kent en wil nagaan of deze code klopt en wat hij doet.
 
-Stand: 15 december 2026. De gegevens over de omgeving zijn opgevraagd in de echte omgeving (REST/CSOM vanuit een ingelogde browser) en uit de originele scriptbestanden gelezen.
+Stand: 15 december 2026; de toestand van de live site ([§6](#6-waarom-het-stukging)) is op 30 december 2026 opnieuw bekeken. De gegevens over de omgeving zijn opgevraagd in de echte omgeving (REST/CSOM vanuit een ingelogde browser) en uit de originele scriptbestanden gelezen.
 
 **Leeswijzer**
 
@@ -15,7 +15,7 @@ Stand: 15 december 2026. De gegevens over de omgeving zijn opgevraagd in de echt
 |---|---|
 | [1–4](#1-wat-liber-is) | Liber zoals het op SharePoint staat: omgeving, structuur, pagina's, inhoud |
 | [5](#5-het-oude-systeem-scripts-in-de-paginas) | Hoe de oude pagina's werkten |
-| [6](#6-waarom-het-nu-stuk-is) | Waarom ze nu stuk zijn |
+| [6](#6-waarom-het-stukging) | Waarom ze stukgingen, en de stand van 30 december 2026 |
 | [7–8](#7-het-nieuwe-systeem-spfx-webonderdelen) | Het nieuwe systeem met SPFx: wat het doet, wat het vervangt, wat niet |
 | [9](#9-de-code-controleren) | Hoe je de code controleert |
 | [10–12](#10-uitrol) | Uitrol, betrouwbaarheid, onderhoud |
@@ -55,7 +55,7 @@ Het oude systeem dat hieraan voorafging heette "coornhert-online". De inhoud daa
 | Publishing | Actief op de sitecollectie. Op de root staan `Pagina's`, `Stijlbibliotheek` (Style Library), `Afbeeldingen` en `Herbruikbare inhoud`. |
 | Masterpagina | Een eigen masterpagina in `/sites/liber/_catalogs/masterpage/`, ingesteld als `MasterUrl` én `CustomMasterUrl`; alle subsites erven hem. In de code heet hij `LIBER_MASTER` ([liberApi.ts](src/common/liberApi.ts)). |
 | Eigen scripts en stijl | In de Style Library: `/sites/liber/Style Library/JS/…` en `/CSS/…` |
-| Custom script | **Geblokkeerd** (NoScript, zie [§6](#6-waarom-het-nu-stuk-is)) |
+| Custom script | **Geblokkeerd** volgens SharePoint (`isNoScriptEnabled` is `true`, ook op 30 december 2026), maar de oude scripts draaien weer als vertrouwde kopieën; zie [§6.2](#62-stand-op-30-december-2026) |
 | Rechten | Root en vaksites hebben eigen rechten; domeinen en modules erven die van hun vak. |
 
 ## 3. Structuur
@@ -111,7 +111,7 @@ De startpagina van elke subsite is `SitePages/Introductiepagina.aspx`. Dat is ee
 - webonderdelen staan in een verborgen zone (`wpz`);
 - de wikitekst verwijst er met hun ID naar (`<div id="div_{id}">`), en op die plek verschijnen ze.
 
-Alle lijsten op de pagina's werden gemaakt door **Inhoudseditor-webonderdelen (Content Editor Web Parts, CEWP)**. Elke CEWP had een `ContentLink` naar een `.js`-bestand in de Style Library, met daarin HTML en JavaScript.
+Alle lijsten op de pagina's werden gemaakt door **Inhoudseditor-webonderdelen (Content Editor Web Parts, CEWP)**. Elke CEWP had een `ContentLink` naar een `.js`-bestand in de Style Library, met daarin HTML en JavaScript. De tabellen hieronder geven die oorspronkelijke koppelingen. Sinds 28–29 december 2026 wijzen vakken, domeinen en modules naar een kopie in hun eigen `SiteAssets` ([§6.2](#62-stand-op-30-december-2026)).
 
 ### 4.1 Root
 
@@ -167,7 +167,7 @@ Alle modules hebben deze vijf CEWP's, maar elk met andere webonderdeel-ID's. Zoe
 | Paginas | wikibibliotheek | `/Paginas` | eigen lespagina's, in mappen |
 | Handige links | koppelingenlijst | `/Lists/Handige links` | velden `URL` (adres + beschrijving) en `Comments` |
 | Lesplan | bibliotheek | `/Lesplan` | bijna altijd leeg |
-| Siteactiva | bibliotheek | `/SiteAssets` | soms pdf's waar Paginas naar verwijzen |
+| Siteactiva | bibliotheek | `/SiteAssets` | soms pdf's waar Paginas naar verwijzen; sinds eind december 2026 ook de kopieën van de oude scripts |
 
 **Mappenconventie.** Liber toont alleen de mappen `Compendium`, `Opdrachten` en `Toetsen` (met hun submappen), zowel uit `Documenten` als uit `Paginas`. De aantallen over heel Liber:
 
@@ -202,15 +202,15 @@ De lespagina's zelf vallen buiten deze code (zie [§8](#8-wat-het-nieuwe-systeem
 
 De eigen masterpagina laadt deze bestanden:
 
-| Bestand | Doet | Werkt nu? |
+| Bestand | Doet | Werkt (30-12-2026)? |
 |---|---|---|
 | `Style Library/JS/jquery-1.11.3.min.js` | jQuery | ja |
-| `Style Library/JS/MenuStructureFollowed.js` | hamburgermenu: Mijn vakken (gevolgd, uitklapbaar), Alle vakken, zoekveld, feedbackformulier | ja |
+| `Style Library/JS/MenuStructureFollowed.js` | hamburgermenu: Mijn vakken (gevolgd, uitklapbaar), Alle vakken, zoekveld, feedbackformulier; sinds 17-12-2026 ook een link "Nieuwe LIBER" naar `/sites/liber-portal` | ja, behalve het feedbackformulier |
 | `Style Library/JS/vertalingen.js` | vertaaltooltips bij links met `#clo` | ja |
 | `Style Library/JS/loadIframe.js` | `iframe[data-src]` → `src` (lespagina's) | ja |
 | `Style Library/js/HoldOn.min.js` | laadscherm bij acties | ja |
-| `cdn.emailjs.com/…/email.min.js` | verzenden van het feedbackformulier | nee: certificaatfouten |
-| Google Analytics (`UA-…` en `G-…`) | statistieken | UA bestaat niet meer; GA4 onbekend |
+| `cdn.emailjs.com/…/email.min.js` | verzenden van het feedbackformulier | nee: staat niet meer in de masterpagina (eerder: certificaatfouten), maar het menuscript roept `emailjs` nog aan |
+| Google Analytics (`UA-…` en `G-…`) | statistieken | nee: staat niet meer in de masterpagina |
 | `Style Library/CSS/…` | de eigen stylesheet, plus `HoldOn.min.css` | ja |
 
 ### 5.2 Scripts in de CEWP's
@@ -266,26 +266,69 @@ De eigen stylesheet geeft de webonderdeel-titels een blauwe balk met ronde hoeke
 
 De kleuren hangen aan vaste id's en klassen, zoals `#Results-Compendium-Header` en `.Results-Compendium-List-Item`.
 
-## 6. Waarom het nu stuk is
+## 6. Waarom het stukging
 
-Microsoft blokkeert sinds 2024 standaard **custom script** op SharePoint-sites (NoScript). Op Liber staat dat aan. Tot vrijdag 11 december 2026 kon de beheerder het steeds tijdelijk (24 uur) uitzetten, zodat Liber bleef werken. Sinds die dag werkt ook dat niet meer, en het komt naar verwachting niet terug.
+Er spelen twee dingen:
+- **Custom script is geblokkeerd.** Microsoft doet dat sinds 2024 standaard op SharePoint-sites (NoScript), ook op Liber. Een beheerder kan het tijdelijk toestaan; na 24 uur gaat de blokkade vanzelf weer aan.
+- **De Inhoudseditor vertrouwt gekoppelde bestanden niet meer zomaar.** Volgens Microsoft-bericht [MC1594320](https://admin.microsoft.com/#/MessageCenter/:/messages/MC1594320) (15 december 2026; alleen voor beheerders, [openbare uitleg van Microsoft](https://techcommunity.microsoft.com/blog/microsoftmissioncriticalblog/did-your-classic-content-editor-web-part-stop-working-what-mc1594320-means-for-s/4583444)) haalt SharePoint scripts weg uit bestanden die een CEWP via `ContentLink` laadt, tenzij het bestand vertrouwd is.
 
-| Onderdeel | Gevolg van de blokkade |
+Vanaf vrijdag 11 december 2026 waren de lijsten in Liber leeg. Microsoft noemt geen ingangsdatum, maar het tijdstip en de verschijnselen passen bij de tweede wijziging. Op 30 december 2026 werkten de oude scripts weer; zie [§6.2](#62-stand-op-30-december-2026).
+
+### 6.1 Wat er wordt geblokkeerd
+
+Een gekoppeld bestand is **vertrouwd** als aan alle voorwaarden is voldaan:
+- het staat in een documentbibliotheek van **dezelfde subsite** als de pagina; dezelfde sitecollectie is niet genoeg;
+- het is voor het laatst opgeslagen **terwijl custom script was toegestaan**, door iemand met het recht *Pagina's toevoegen en aanpassen* (Add and Customize Pages; standaard bij Volledig beheer en Ontwerpen).
+
+De vakken, domeinen en modules gebruikten allemaal scripts uit de `Style Library` van de root. Dat is een andere subsite, dus die bestanden waren daar niet vertrouwd.
+
+| Onderdeel | Gevolg |
 |---|---|
-| CEWP met `ContentLink` naar een `.js`/`.html` | SharePoint toont alleen het HTML-deel; alle `<script>`-blokken worden weggelaten. De lege `<ul>`-lijsten blijven leeg. |
+| CEWP met `ContentLink` naar een niet-vertrouwd bestand | SharePoint toont alleen het HTML-deel; alle `<script>`-blokken worden weggelaten. De lege `<ul>`-lijsten blijven leeg. |
 | Scripts in de masterpagina | Werken nog. Het menu, de vertaaltooltips en de iframes van lespagina's werken dus wel. |
-| Nieuwe scripts of CEWP's toevoegen | Niet meer mogelijk. |
+| Nieuwe scripts of CEWP's toevoegen | Niet mogelijk zolang de blokkade aanstaat. |
 
-**Gevolg:** op alle 1641 pagina's zijn de lijsten leeg. Het gaat om:
+**Gevolg:** op alle 1641 pagina's waren de lijsten leeg. Het ging om:
 - de domeinen en modules;
 - de studiewijzers en de sitemap;
 - het compendium, de opdrachten, de toetsen en de links;
 - Mijn modules, Mijn vakken en Alle vakken;
 - de Editor Tools.
 
-De bestanden zelf staan er nog. Wie de exacte URL kent, of het menu gebruikt, komt er nog bij.
+De bestanden zelf bleven staan. Wie de exacte URL kende, of het menu gebruikte, kwam er nog bij.
 
-Als tijdelijke oplossing bestaat een statische noodindex: een HTML-pagina met alle vakken, modules en bestanden, gemaakt uit een export. Die staat in de repo `tomkooij/liber` (GitHub Pages).
+Voor zo'n storing bestaat een statische noodindex: een HTML-pagina met alle vakken, modules en bestanden, gemaakt uit een export. Die staat in de repo `tomkooij/liber` (GitHub Pages).
+
+### 6.2 Stand op 30 december 2026
+
+**De oude pagina's werken weer, met de oude scripts.** Het is geen SPFx en ook niet de code uit deze repo: het zijn nog steeds CEWP's.
+
+**De reparatie.** Het beheer heeft op 28 en 29 december 2026 de scripts naar de bibliotheek `SiteAssets` van elke subsite gekopieerd en de `ContentLink` daarheen gewezen. Voorbeeld: `/sites/liber/Style Library/JS/SiteStructure.js` werd `/sites/liber/Natuurkunde/SiteAssets/SiteStructure.js`. Dit is de aanpak die Microsoft [beschrijft](https://techcommunity.microsoft.com/blog/microsoftmissioncriticalblog/did-your-classic-content-editor-web-part-stop-working-what-mc1594320-means-for-s/4583444).
+
+| Waarneming | Waarop gebaseerd |
+|---|---|
+| SharePoint stuurt de scripts weer mee, op alle pagina's behalve twee | **alle** startpagina's nagekeken: de root, 37 vakken, 297 domeinen en 1307 modules. Niet nagekeken is of elke lijst ook goed gevuld wordt |
+| De scripts staan in `SiteAssets` | steekproef van ruim 80 subsites |
+| `ContentLink` wijst naar de eigen `SiteAssets` | de vijf subsites waar de koppeling uit te lezen was: vier vakken, waaronder Natuurkunde, en één module; elders ontbraken de rechten |
+| De inhoud van de scripts is niet veranderd | vijf modulescripts vergeleken met het origineel |
+| De root gebruikt nog de scripts uit zijn eigen `Style Library` | daar staan geen kopieën in `SiteAssets`; de `Style Library` hoort bij de root, dus de locatie klopt. Waarom de rootpagina op 14 december dan toch leeg was, is niet verklaard |
+| `isNoScriptEnabled` is nog `true` | klopt met de uitleg van Microsoft: een vertrouwd bestand blijft vertrouwd als de blokkade weer aangaat |
+| `MenuStructureFollowed.js` en de masterpagina zijn gewijzigd op 17-12-2026 | link "Nieuwe LIBER" toegevoegd, EmailJS en Google Analytics verwijderd; dit staat los van de reparatie |
+
+**Nog stuk: de vakpagina's van KCV en Latijn.** Het script staat er en is gelijk aan dat van de andere vakken, maar SharePoint haalt de code eruit. Waarschijnlijk is het opgeslagen toen custom script niet was toegestaan. Oplossing: custom script tijdelijk toestaan en `SiteStructure.js` opnieuw uploaden onder dezelfde naam, naar `/sites/liber/KCV/SiteAssets/` en `/sites/liber/Latijn/SiteAssets/`. Bij de domeinen en modules van deze vakken stuurt SharePoint de scripts wel mee.
+
+**Zo blijft het werken:**
+- **Sla de scripts in `SiteAssets` niet zomaar op.** Gebeurt dat met de blokkade aan, of door iemand zonder het juiste recht, dan is het bestand niet meer vertrouwd en valt de pagina uit. Terughalen via de versiegeschiedenis helpt niet altijd.
+- **Een wijziging moet in elke subsite apart.** Er is niet langer één centraal script.
+- **Nieuwe vakken, domeinen en modules** beginnen waarschijnlijk met lege lijsten. De sjablonen verwijzen naar verwachting nog naar de `Style Library` van de root (niet nagekeken), en `SiteStructure.js` staat daar niet meer.
+
+**Einddatum.** Vanaf 1 oktober 2028 worden bestaande klassieke pagina's alleen-lezen ([Microsoft Learn](https://learn.microsoft.com/en-us/sharepoint/classic-user-created-page-deprecation)). Dat geldt ook voor klassieke pagina's met de webonderdelen uit deze repo.
+
+### 6.3 De nieuwe site `liber-portal`
+
+Sinds 15 december 2026 bestaat er een moderne communicatiesite, `/sites/liber-portal`, waar het menu van Liber naar verwijst. Die heeft een eigen app-catalogus met een ander SPFx-pakket, `liber-contentexplorer` (webonderdeel `ContentExplorer`, versie 0.1.0, in de eigen beschrijving een prototype). Het leest vakken, onderdelen, pagina's, bestanden en studiewijzers uit het bestaande `/sites/liber`, en toont Mijn vakken.
+
+Dat pakket komt niet uit deze repo. Omdat het een moderne site is, valt het niet onder de einddatum voor klassieke pagina's. Of `liber-portal` Liber gaat vervangen is niet bekend. Stem dat af voordat de uitrol uit [§10](#10-uitrol) begint.
 
 ## 7. Het nieuwe systeem: SPFx-webonderdelen
 
@@ -293,7 +336,7 @@ Als tijdelijke oplossing bestaat een statische noodindex: een HTML-pagina met al
 
 Het **SharePoint Framework (SPFx)** is de manier die Microsoft ondersteunt om eigen code in SharePoint te draaien:
 - **Geen last van NoScript.** De code wordt niet in de pagina geplakt maar als app-pakket (`.sppkg`) in een app-catalogus geïnstalleerd, en draait daarom ondanks de blokkade.
-- **Werkt op klassieke wikipagina's.** De Liber-pagina's hoeven dus niet opnieuw gebouwd te worden.
+- **Werkt op klassieke wikipagina's.** De Liber-pagina's hoeven dus niet opnieuw gebouwd te worden. Klassieke pagina's worden wel alleen-lezen vanaf 1 oktober 2028 ([§6.2](#62-stand-op-30-december-2026)); de webonderdelen zijn ook op moderne pagina's te gebruiken.
 - **Werkt met de rechten van de gebruiker.** Een leerling kan niets wat hij in SharePoint niet ook zelf mag.
 
 ### 7.2 Opbouw van de code
@@ -416,8 +459,8 @@ bewaard. Tests: [src/test/cache.test.tsx](src/test/cache.test.tsx).
 |---|---|---|
 | Masterpagina en haar scripts (menu, vertalingen, iframes, laadscherm) | werken nog | ongewijzigd |
 | Lespagina's in `Paginas` | dit is inhoud, geen script | ongewijzigd; zie [§13](#13-bekende-problemen-buiten-deze-code) |
-| Feedbackformulier in het menu (EmailJS) | stuk door certificaatfouten bij de externe dienst | buiten deze code |
-| Google Analytics | Universal Analytics bestaat niet meer | buiten deze code |
+| Feedbackformulier in het menu (EmailJS) | stuk: EmailJS staat sinds december 2026 niet meer in de masterpagina | buiten deze code |
+| Google Analytics | in december 2026 uit de masterpagina verwijderd | buiten deze code |
 | Sitesjablonen | bevatten nog de oude CEWP's | zie [§12.2](#122-nieuwe-vakken-domeinen-en-modules) |
 | Hulpscripts die op geen pagina meer gebruikt worden (`SiteStructure_new.js`, `FolderNavigation.js`, `TOC.js` enz.) | niet in gebruik | niet nagebouwd |
 
@@ -435,7 +478,7 @@ Zo controleer je of deze code doet wat hij moet doen.
    - Er zijn 89 Jest-tests. Ze draaien tegen een **mock-Liber**: een nep-SharePoint ([src/test/mockLiber.ts](src/test/mockLiber.ts)) met echte Liber-namen ([liberMini.ts](src/test/fixtures/liberMini.ts)).
    - De mock legt schrijfacties vast in plaats van ze uit te voeren. Zo controleren de tests precies wat er naar SharePoint zou gaan, per rol: leerling, docent, beheerder.
    - Staan de exports `liber-data.json` en `liber-paginas.json` naast de repo, dan gaan ook alle 1306 echte modules door de mock.
-   - De logica van het plaatsingsscript test je met `pwsh -File scripts/test/Test-LiberPlacement.ps1` (94 controles).
+   - De logica van het plaatsingsscript test je met `pwsh -File scripts/test/Test-LiberPlacement.ps1` (118 controles).
    - GitHub Actions draait alles bij elke push ([build.yml](.github/workflows/build.yml)), met ESLint (ook toegankelijkheid en React-hooks) en PSScriptAnalyzer zonder waarschuwingen. Zie [README.md](README.md), "Codestandaarden en linters".
 4. **Bekijk het met echte data** in de hosted workbench (alleen lezen, zolang je geen Editor Tools gebruikt). Zie [README.md](README.md), "Testomgeving". Elk pad vóór `/_layouts/15/workbench.aspx` laat het webonderdeel op die subsite zien.
 5. **Let bij de review vooral op:**
@@ -515,8 +558,9 @@ De webonderdelen tonen alleen de mappen `Compendium`, `Opdrachten` en `Toetsen` 
 | Ingesloten Office-weergave (`action=embedview`) bleef wit in een test; een gewone weergave (`?web=1`) werkte wel | 242 pagina's | eerst nagaan in een gewone browser, op school en thuis |
 | Verwijzingen naar `liber.coornhert-gymnasium.nl` (server reageert niet) | 25 pagina's, 37 adressen | voorvoegsel `https://liber.coornhert-gymnasium.nl/coornhert-online/content/` vervangen door `/sites/liber/content/`; een steekproef vond alle bestanden terug |
 | Lege vensters in lespagina's | 19 pagina's | met de hand bekijken |
-| Feedbackformulier (EmailJS) | menu | vervangen door bijvoorbeeld een Forms-link |
-| Google Analytics UA | masterpagina | weghalen of vervangen |
+| Modules zonder alle vijf de standaardonderdelen; de pagina's zijn al sinds 2025 of langer niet gewijzigd | 9 modules. Bij twee staat daardoor materiaal dat niet op de pagina verschijnt: `Natuurkunde/B2Medischebeeldvorming/B2MedischeBeeldvorming` (Links ontbreekt, 2 links) en `Engels/SPEAKING/NativeSpeakersessions` (Compendium ontbreekt, 1 item) | nagaan of het bewust is; anders het onderdeel toevoegen |
+| Zoeksite: één onderdeel meldt dat het gekoppelde bestand niet te vinden is | `/sites/liber/zoeken` | het onderdeel weghalen of de koppeling herstellen |
+| Feedbackformulier: de knop staat er nog, maar EmailJS wordt niet meer geladen | menu | vervangen door bijvoorbeeld een Forms-link |
 
 ## 14. Naslag
 

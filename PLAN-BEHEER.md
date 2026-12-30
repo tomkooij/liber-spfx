@@ -2,6 +2,11 @@
 
 *Voorstel voor de SharePoint-beheerder, Coornhert Gymnasium, december 2026.*
 *Code en documentatie: <https://github.com/tomkooij/liber-spfx> (openbaar).*
+*Bijgewerkt op 30 december 2026.*
+
+> **Stand op 30 december 2026: Liber werkt weer, met de oude scripts.** Het beheer heeft ze op 28 en 29 december naar elke subsite gekopieerd, zodat SharePoint ze weer vertrouwt. Dat is geen noodgreep van 24 uur: het blijft werken zolang niemand de scripts opnieuw opslaat zonder de juiste rechten. Alleen de vakpagina's van **KCV en Latijn** zijn nog stuk (zie §1).
+>
+> De haast is er daarmee af. Dit plan is nu vooral een vangnet, en een keuze voor de periode tot 1 oktober 2028, als Microsoft klassieke pagina's alleen-lezen maakt. Er is ook een nieuwe moderne site, `/sites/liber-portal`. Voordat we verdergaan, horen we graag het antwoord op punt 1 in §4.
 
 ## 1. Aanleiding
 
@@ -12,11 +17,17 @@ Liber (`https://coornhert.sharepoint.com/sites/liber`) is de lesmateriaalomgevin
 
 Alle lijsten op die pagina's komen uit **Content Editor-webonderdelen (CEWP)**, met een `ContentLink` naar jQuery/JSOM-scripts in de Style Library. Het gaat om de lijsten met domeinen en modules; compendium, opdrachten, toetsen en links; gevolgde vakken en modules; en de Editor Tools.
 
-Sinds Microsoft custom script standaard blokkeert (`DenyAddAndCustomizePages`, NoScript), verwijdert SharePoint de `<script>`-blokken uit die CEWP's. Alle lijsten zijn daardoor leeg.
+**Vanaf vrijdag 11 december 2026 waren alle lijsten leeg.** De scripts in de masterpagina (menu, vertaaltooltips, het laden van iframes) bleven werken en alle inhoud bleef intact. De oorzaak past bij Microsoft-bericht [MC1594320](https://admin.microsoft.com/#/MessageCenter/:/messages/MC1594320) ([openbare uitleg](https://techcommunity.microsoft.com/blog/microsoftmissioncriticalblog/did-your-classic-content-editor-web-part-stop-working-what-mc1594320-means-for-s/4583444)): SharePoint haalt scripts weg uit bestanden die een CEWP via `ContentLink` laadt, tenzij het bestand in **dezelfde subsite** staat als de pagina én is opgeslagen terwijl custom script was toegestaan, door iemand met het recht *Add and Customize Pages*. Bijna alle pagina's gebruikten scripts uit de Style Library van de root, en dat is een andere subsite.
 
-**Sinds vrijdag 11 december 2026 is er geen noodoplossing meer.** Tot dan werd custom script, lijkt het, steeds tijdelijk (24 uur) weer toegestaan, zodat Liber bleef werken. Dat werkt sinds die dag niet meer in onze toepassing, en we gaan ervan uit dat het ook niet meer terugkomt. Microsoft bouwt custom script al sinds 2024 af. De pagina's van Liber tonen nu geen lesmateriaal meer; het is alleen nog via het menu of met een directe link te bereiken. Een structurele oplossing is dus nodig, en snel.
+**Op 28 en 29 december is dat hersteld** door de scripts naar `SiteAssets` van elke subsite te kopiëren en de koppelingen aan te passen. Op 30 december zijn alle startpagina's nagekeken (de root, 37 vakken, 297 domeinen en 1307 modules): SharePoint stuurt de scripts overal weer mee, behalve op de vakpagina's van KCV en Latijn. Daar haalt SharePoint de code nog uit `SiteStructure.js`; waarschijnlijk is het bestand opgeslagen toen custom script niet was toegestaan. Opnieuw uploaden met custom script toegestaan zou het moeten oplossen.
 
-Wat nog werkt: de scripts in de masterpagina (menu, vertaaltooltips, het laden van iframes). Op de achtergrond is ook alle inhoud intact. Een technische beschrijving van het oude en het nieuwe systeem staat in [LIBER.md](LIBER.md).
+**Wat kwetsbaar blijft:**
+- Een script dat opnieuw wordt opgeslagen met de blokkade aan, of zonder het juiste recht, wordt weer geblokkeerd.
+- Een aanpassing moet in elke subsite apart.
+- Nieuwe subsites krijgen waarschijnlijk nog de oude koppelingen uit het sjabloon, en dus lege lijsten.
+- Vanaf 1 oktober 2028 worden bestaande klassieke pagina's alleen-lezen ([Microsoft Learn](https://learn.microsoft.com/en-us/sharepoint/classic-user-created-page-deprecation)).
+
+Een technische beschrijving van het oude en het nieuwe systeem staat in [LIBER.md](LIBER.md).
 
 ## 2. Voorstel
 
@@ -51,14 +62,18 @@ Het pakket installeren verandert de pagina's niet. Daarvoor is een PnP PowerShel
 
 ## 4. Wat we van u vragen
 
-1. **Risico-inschatting: zelf doen of laten doen.** Graag uw oordeel over twee varianten:
-   - **zelf:** een medewerker van de school onderhoudt deze code en voert de plaatsing uit, met de rechten uit punt 2 en 3;
+1. **Eerst: de huidige stand.**
+   - Klopt onze lezing van de reparatie (§1), en wilt u `SiteStructure.js` opnieuw uploaden naar `/sites/liber/KCV/SiteAssets/` en `/sites/liber/Latijn/SiteAssets/`, met custom script tijdelijk toegestaan?
+   - Zijn de sitesjablonen ook aangepast, zodat nieuwe vakken, domeinen en modules meteen werken?
+   - Gaat `/sites/liber-portal` Liber vervangen, en zo ja wanneer? Dan is de plaatsing op 1641 pagina's misschien niet meer nodig, of alleen als vangnet.
+2. **Risico-inschatting: zelf doen of laten doen.** Graag uw oordeel over twee varianten:
+   - **zelf:** een medewerker van de school onderhoudt deze code en voert de plaatsing uit, met de rechten uit punt 3 en 4;
    - **extern:** een externe partij (als die beschikbaar is) neemt de bouw, de plaatsing en/of het beheer over, eventueel op basis van deze code.
 
-   Vergelijk ze op: kans op verstoring van Liber, beveiliging en rechten, continuïteit en onderhoud, doorlooptijd (Liber werkt nu niet) en kosten.
-2. **App-catalogus.** Onze voorkeur is een site collection app catalog op `/sites/liber`, met een medewerker van de school als beheerder ervan. Updates blijven dan binnen Liber en vragen geen tussenkomst. Het alternatief is installatie via de tenant-app-catalogus door u.
-3. **App-registratie in Entra ID voor PnP PowerShell.** Gedelegeerd `SharePoint › AllSites.FullControl`, met admin consent, bijvoorbeeld via `Register-PnPEntraIDAppForInteractiveLogin`. Het script draait interactief onder het eigen account van de uitvoerder. Wilt u liever zelf de plaatsing draaien, dan kan dat ook.
-4. **Afstemming over het moment.** De bulkplaatsing gebeurt per vak, buiten lestijd.
+   Vergelijk ze op: kans op verstoring van Liber, beveiliging en rechten, continuïteit en onderhoud, doorlooptijd (Liber werkt nu, dus er is tijd) en kosten.
+3. **App-catalogus.** Onze voorkeur is een site collection app catalog op `/sites/liber`, met een medewerker van de school als beheerder ervan. Updates blijven dan binnen Liber en vragen geen tussenkomst. Het alternatief is installatie via de tenant-app-catalogus door u.
+4. **App-registratie in Entra ID voor PnP PowerShell.** Gedelegeerd `SharePoint › AllSites.FullControl`, met admin consent, bijvoorbeeld via `Register-PnPEntraIDAppForInteractiveLogin`. Het script draait interactief onder het eigen account van de uitvoerder. Wilt u liever zelf de plaatsing draaien, dan kan dat ook.
+5. **Afstemming over het moment.** De bulkplaatsing gebeurt per vak, buiten lestijd.
 
 **Optioneel: review.** Wilt u de aanpak of de code beoordelen, dan zijn de belangrijkste bestanden [liberApi.ts](src/common/liberApi.ts) (alle SharePoint-aanroepen) en [scripts/](scripts/README.md) (de plaatsing).
 
@@ -66,27 +81,29 @@ Het pakket installeren verandert de pagina's niet. Daarvoor is een PnP PowerShel
 
 | Fase | Inhoud | Gereed als |
 |---|---|---|
-| 0. Beoordeling | Dit plan, de risico-inschatting (§4) en de vragen in §6; optioneel een review van de code | akkoord en keuze zelf/extern |
+| 0. Beoordeling | De huidige stand en `liber-portal` (§4, punt 1), dit plan, de risico-inschatting (§4) en de vragen in §6; optioneel een review van de code | akkoord en keuze zelf/extern |
 | 1. Installatie | `.sppkg` in de app-catalogus; controle in de workbench en op één pagina met de hand | webonderdelen tonen echte data |
 | 2. Testvak | Afgeschermd vak `ZZTestLiber` met domein en module. Plaatsing, Editor Tools (aanmaken, hernoemen, verwijderen, masterpagina op nieuwe subsite) en terugzetten testen | alle punten uit [TESTPLAN.md](TESTPLAN.md) laag 5 groen |
 | 3. Pilot | Eén echt vak (Natuurkunde), een week in gebruik door een groep leerlingen en medewerkers | geen blokkerende meldingen |
 | 4. Uitrol | Overige vakken per batch, dan de root; elke batch eerst als droogloop | rapport zonder fouten |
-| 5. Nazorg | Sitesjablonen bijwerken (§6); de CEWP-scripts in de Style Library archiveren | nieuwe subsites krijgen de nieuwe webonderdelen |
+| 5. Nazorg | Sitesjablonen bijwerken (§6); de CEWP-scripts in de Style Library en in `SiteAssets` pas archiveren als terugzetten niet meer nodig is | nieuwe subsites krijgen de nieuwe webonderdelen |
 
 ## 6. Risico's en open vragen
 
 | Onderwerp | Inschatting | Maatregel |
 |---|---|---|
-| Werkt een site collection app catalog op een NoScript-site? | graag uw ervaring | anders de tenant-app-catalogus |
-| Terugzetten van CEWP's onder NoScript | `ImportWebPart` van een CEWP kan worden geweigerd | de CEWP's werken toch niet meer, ook niet tijdelijk; terugzetten is alleen nodig als een nieuwe pagina slechter is dan de huidige. De back-up van `WikiField` blijft bewaard |
-| Sitesjablonen (`Vaksite`/`Domein`/`Module template`) bevatten nog CEWP's | nieuwe subsites krijgen eerst lege lijsten | tot aanpassing: het script per nieuwe subsite draaien; daarna de sjablonen bijwerken |
-| Afhankelijkheid van de eigen masterpagina en klassieke publishing | werkt nu nog; langetermijnrisico bij verdere uitfasering van klassieke functies door Microsoft | apart traject: migratie naar moderne pagina's en een hubsite; de webonderdelen zijn daar herbruikbaar |
+| Werkt een site collection app catalog op een NoScript-site? | graag uw ervaring; `/sites/liber-portal` heeft er al een, maar dat is een moderne site | anders de tenant-app-catalogus |
+| Terugzetten van CEWP's onder NoScript | `ImportWebPart` van een CEWP kan worden geweigerd | **zwaarder zolang de oude CEWP's werken:** plaatsing vervangt dan een werkende pagina. Eerst op het testvak bewijzen dat terugzetten lukt, en pas daarna echte vakken omzetten. Laat de scripts in `SiteAssets` staan: een teruggezette CEWP heeft ze nodig. De back-up van `WikiField` blijft bewaard |
+| De oude scripts vallen opnieuw uit | per pagina mogelijk, als een script verkeerd wordt opgeslagen; overal tegelijk als Microsoft de regels verder aanscherpt | scripts in `SiteAssets` niet bewerken; het pakket alvast installeren en op het testvak testen, zodat de plaatsing snel kan beginnen |
+| Dubbel werk met `/sites/liber-portal` | reëel: beide oplossingen tonen dezelfde inhoud uit Liber | eerst afstemmen (§4, punt 1) |
+| Sitesjablonen (`Vaksite`/`Domein`/`Module template`) bevatten nog CEWP's | nieuwe subsites krijgen eerst lege lijsten, nu waarschijnlijk ook al | tot aanpassing: het script per nieuwe subsite draaien; daarna de sjablonen bijwerken |
+| Afhankelijkheid van de eigen masterpagina en klassieke publishing | werkt nu nog; klassieke pagina's worden alleen-lezen vanaf 1 oktober 2028, ook met de webonderdelen uit dit plan | apart traject: migratie naar moderne pagina's en een hubsite; de webonderdelen zijn daar herbruikbaar |
 | Throttling bij de bulkplaatsing | meerdere CSOM-aanroepen per pagina, over 1641 pagina's | wachten tussen pagina's, opnieuw proberen bij 429, per vak draaien |
 | Continuïteit (één ontwikkelaar) | reëel | repo onder de GitHub-organisatie van de school; minstens twee beheerders van de app-catalogus; documentatie in de repo |
 
 Buiten de scope vallen:
 - de lespagina's in `Paginas`, met o.a. 242 pagina's met `action=embedview` en 25 met verwijzingen naar een uitgezette server;
-- het feedbackformulier (EmailJS) en Google Analytics UA in de masterpagina.
+- het feedbackformulier: de knop staat nog in het menu, maar EmailJS is uit de masterpagina gehaald (Google Analytics ook).
 
 Die worden apart opgepakt.
 

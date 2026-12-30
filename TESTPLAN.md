@@ -223,6 +223,8 @@ Tot nu toe draaide alles als debug-script vanaf `localhost`. Pas met het geïnst
 
 **Advies:** vraag de beheerder om **optie B**. Je hebt die catalogus straks toch nodig voor de uitrol en voor elke update. Test daarin alleen op `ZZTestLiber`. Gebruik optie A er alleen bij als je het PnP-plaatsingsscript wilt testen zonder enig risico.
 
+Voor optie A staat het stappenplan in [TESTTENANT.md](TESTTENANT.md). Het script `scripts/New-LiberTestSite.ps1` bouwt daar een klein Liber na (vak, domein, twee modules, met de oude CEWP's onder NoScript). Daar kun je de XML-controle (H2) en de masterpagina-test onder NoScript (H1) al doen voordat de beheerder van school iets hoeft te regelen.
+
 `skipFeatureDeployment: true` en `includeClientSideAssets: true` staan al aan. De scripts komen dan mee in het pakket en staan in SharePoint zelf, zonder externe CDN.
 
 ### 5.2 Scenario's
@@ -286,7 +288,7 @@ Tot nu toe draaide alles als debug-script vanaf `localhost`. Pas met het geïnst
 2. **Droogloop** op alle 1641 pagina's met `-WhatIf`: hoeveel pagina's wijken af van het verwachte patroon (andere CEWP's, handmatig aangepast)?
 3. **Pilot**: het testvak, daarna één echt vak (Natuurkunde), een week lang. Vraag 2–3 collega's en een paar leerlingen om feedback.
 4. **Uitrol** per vak, in kleine porties (throttling), buiten lestijd.
-5. **Terugdraaien**: de back-up-XML terugzetten (script `Restore-LiberPages.ps1`, gebouwd). Omdat de oude CEWP's toch niet meer werken, is terugdraaien alleen nodig als de nieuwe pagina's slechter zijn dan de huidige kapotte.
+5. **Terugdraaien**: de back-up-XML terugzetten (script `Restore-LiberPages.ps1`, gebouwd). Sinds eind december 2026 werken de oude CEWP's weer, dus plaatsing vervangt een werkende pagina. Terugzetten moet daarom in het testvak zijn gelukt voordat een echt vak wordt omgezet.
 
 ---
 

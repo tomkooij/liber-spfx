@@ -1,9 +1,10 @@
 # liber-spfx – SPFx-vervanging voor de Liber-scripts
 
 SPFx 1.24.2 (Heft, React 18, Node 22/24). Vervangt de CEWP-scripts op de **root-, vak-, domein- en modulepagina's**
-(`.../SitePages/Introductiepagina.aspx`), die niet meer werken sinds custom script geblokkeerd is. Zie `../Liber-structuur-en-scripts.md` voor de achtergrond.
+(`.../SitePages/Introductiepagina.aspx`), die vanaf 11 december 2026 stuk waren doordat SharePoint de scripts niet meer vertrouwde. Eind december heeft het beheer dat hersteld, zonder deze code
+(zie [`LIBER.md` §6.2](LIBER.md#62-stand-op-30-december-2026)). Zie `../Liber-structuur-en-scripts.md` voor de achtergrond.
 
-**Nieuw hier?** Lees eerst [`LIBER.md`](LIBER.md): hoe Liber op SharePoint is opgebouwd, waarom het stuk is, wat deze code vervangt,
+**Nieuw hier?** Lees eerst [`LIBER.md`](LIBER.md): hoe Liber op SharePoint is opgebouwd, waarom het stukging, wat deze code vervangt,
 hoe je de code controleert en wat er aan onderhoud nodig is.
 Voor de SharePoint-beheerder: [`PLAN-BEHEER.md`](PLAN-BEHEER.md), het voorstel in twee pagina's.
 
@@ -87,7 +88,8 @@ openen de bijbehorende pagina in de mock; voor bestanden en externe links meldt 
   zelf en de echte pagina: de hosted workbench hieronder.
 
 `npm run build` draait dezelfde tests. GitHub Actions (`.github/workflows/build.yml`) doet dat bij elke push
-en zet het `.sppkg` als artefact klaar. Zie `TESTPLAN.md` voor de handmatige testlagen.
+en zet het `.sppkg` als artefact klaar. Zie `TESTPLAN.md` voor de handmatige testlagen, en [TESTTENANT.md](TESTTENANT.md)
+om het pakket en de plaatsingsscripts in een eigen testtenant te testen.
 
 ## Codestandaarden en linters
 

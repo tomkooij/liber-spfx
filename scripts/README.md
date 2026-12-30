@@ -10,6 +10,8 @@ Deze scripts vervangen op alle `Introductiepagina.aspx`-pagina's van Liber de ou
 | `liber-webparts.json` | welke CEWP (scriptnaam in `ContentLink`) door welk webonderdeel wordt vervangen, met welke instellingen | – |
 | `LiberPlacement.psm1` | de logica zonder SharePoint (plan, XML, wikitekst) | – |
 | `LiberSharePoint.psm1` | de SharePoint-aanroepen (CSOM via PnP) | – |
+| `New-LiberTestSite.ps1` | bouwt een klein Liber in je **eigen testtenant** (nooit op school), zie [TESTTENANT.md](../TESTTENANT.md) | alleen in de testtenant |
+| `LiberTestTenant.psm1` | testinhoud en opbouw voor `New-LiberTestSite.ps1` | – |
 | `test/Test-LiberPlacement.ps1` | offline test van de logica en syntaxcontrole van alle scripts (draait ook in GitHub Actions) | nee |
 
 ## Hoe het werkt
