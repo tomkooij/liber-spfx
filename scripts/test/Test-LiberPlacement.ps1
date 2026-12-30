@@ -139,6 +139,35 @@ Assert-True ($null -ne $doc) 'lastige tekens blijven geldige XML'
 Write-Host 'Get-SafeFolderName' -ForegroundColor Cyan
 Assert-Equal (Get-SafeFolderName '/sites/liber/Natuurkunde/Onderbouw/Licht') 'sites__liber__Natuurkunde__Onderbouw__Licht' 'mapnaam'
 
+Write-Host 'Testtenant (LiberTestTenant.psm1)' -ForegroundColor Cyan
+Import-Module (Join-Path $scripts 'LiberTestTenant.psm1') -Force
+$structure = Get-LiberTestStructure
+$pages = @([pscustomobject]@{ Path = ''; Scripts = $structure.Root.Scripts }) +
+    @($structure.Webs | Where-Object { @($_.Scripts).Count -gt 0 } | ForEach-Object { [pscustomobject]@{ Path = $_.Path; Scripts = $_.Scripts } })
+foreach ($p in $pages) {
+    $level = Get-LiberLevel '/sites/liber' "/sites/liber/$($p.Path)".TrimEnd('/')
+    $parts = @($p.Scripts | ForEach-Object {
+            [pscustomobject]@{ Id = [guid]::NewGuid().ToString(); Title = $_; Xml = New-TestCewpXml -ContentLink "/sites/liber/Style Library/JS/$_" }
+        })
+    $wiki = ($parts | ForEach-Object { New-TestWikiBox $_.Id }) -join '<p></p>'
+    $plan = Get-LiberPagePlan -Mapping $mapping -Level $level -WebParts $parts -WikiHtml $wiki
+    $name = if ($p.Path) { $p.Path } else { 'root' }
+    Assert-Equal $plan.Status 'te-doen' "$($name): het plaatsingsscript herkent de nagebouwde pagina"
+    Assert-Equal @($plan.Replace).Count @($p.Scripts).Count "$($name): alle CEWP's worden vervangen"
+    Assert-Equal @($plan.Warnings) @() "$($name): geen waarschuwingen"
+}
+Add-Type -AssemblyName System.IO.Compression
+$docx = [System.IO.Compression.ZipArchive]::new([System.IO.MemoryStream]::new((New-TestDocx 'Les 1 & <test>')))
+Assert-Equal @($docx.Entries | ForEach-Object FullName) @('[Content_Types].xml', '_rels/.rels', 'word/document.xml') 'docx: de drie vereiste onderdelen'
+$reader = [System.IO.StreamReader]::new($docx.GetEntry('word/document.xml').Open())
+Assert-Equal ([xml]$reader.ReadToEnd()).document.body.p.r.t 'Les 1 & <test>' 'docx: tekst als geldige XML'
+$reader.Dispose(); $docx.Dispose()
+$pdf = [System.Text.Encoding]::ASCII.GetString((New-TestPdf 'Samenvatting (h1)'))
+$startxref = [int](($pdf -split "startxref`n")[1] -split "`n")[0]
+Assert-Equal $pdf.Substring($startxref, 4) 'xref' 'pdf: startxref wijst naar de xref-tabel'
+$offsets = @([regex]::Matches($pdf, '(\d{10}) 00000 n') | ForEach-Object { $pdf.Substring([int]$_.Groups[1].Value, 7) })
+Assert-Equal $offsets @('1 0 obj', '2 0 obj', '3 0 obj', '4 0 obj', '5 0 obj') 'pdf: xref-posities kloppen'
+
 Write-Host 'Syntaxcontrole van alle scripts' -ForegroundColor Cyan
 foreach ($file in Get-ChildItem -LiteralPath $scripts -Filter '*.ps*1' -File) {
     $errors = $null
